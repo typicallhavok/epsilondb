@@ -35,7 +35,7 @@ static_assert(sizeof(LogHeader) == 32, "LogHeader is part of the on-disk format"
 
 class Wal {
 public:
-    explicit Wal(const std::filesystem::path& path, SyncMode mode = SyncMode::Batched)
+    explicit Wal(const std::filesystem::path& path, SyncMode mode = SyncMode::EveryWrite)
         : mode_(mode), file_(path) {}
 
     ~Wal() {

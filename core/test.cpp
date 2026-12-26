@@ -21,5 +21,24 @@ int main() {
     }
     std::cout << "found " << found << " of 20\n";
 
-    return found == 20 ? 0 : 1;
+    // delete the even keys, so some deletes are still waiting in buffers
+    for (int n = 2; n <= 20; n += 2) {
+        tree.del({std::byte(n)});
+    }
+
+    // even keys must be gone, odd keys must be untouched
+    int correct = 0;
+    for (int n = 1; n <= 20; n++) {
+        const auto value = tree.get({std::byte(n)});
+        if (n % 2 == 0) {
+            if (!value) correct++;
+            else std::cout << "STILL THERE " << n << "\n";
+        } else {
+            if (value && *value == Bytes{std::byte(n)}) correct++;
+            else std::cout << "MISSING " << n << "\n";
+        }
+    }
+    std::cout << "after delete: " << correct << " of 20 correct\n";
+
+    return found == 20 && correct == 20 ? 0 : 1;
 }
