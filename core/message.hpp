@@ -7,13 +7,9 @@
 #include <stdexcept>
 #include <vector>
 
-struct Payload {
-    uint32_t key_length;
-    std::vector<std::byte> key;
-    std::vector<std::byte> value;
-};
+using Bytes = std::vector<std::byte>;
 
-enum class RecordType : uint8_t {
+enum class RecordType : std::uint8_t {
     Upsert = 0x01,
     Delete = 0x02,
     FlushBegin = 0x03,
@@ -23,32 +19,40 @@ enum class RecordType : uint8_t {
 
 struct Message {
     RecordType type;
-    std::vector<std::byte> key;
-    std::vector<std::byte> value;
+    Bytes key;
+    Bytes value;
 };
 
-constexpr size_t uint32size = sizeof(uint32_t);
+// Encoded form of a key and value: [u32 key length][key][value]
+struct Payload {
+    std::uint32_t key_length;
+    Bytes key;
+    Bytes value;
+};
 
-inline std::vector<std::byte> get_payload(const std::vector<std::byte> &key, const std::vector<std::byte> &value) {
-    std::vector<std::byte> bytes(uint32size + key.size() + value.size());
-    uint32_t key_length = key.size();
-    std::memcpy(bytes.data(), &key_length, uint32size);
-    std::memcpy(bytes.data()+uint32size, key.data(), key.size());
-    if (!value.empty()) std::memcpy(bytes.data()+uint32size+key.size(), value.data(), value.size());
+constexpr std::size_t KEY_LENGTH_SIZE = sizeof(std::uint32_t);
+
+inline Bytes get_payload(const Bytes& key, const Bytes& value) {
+    Bytes bytes(KEY_LENGTH_SIZE);
+    const std::uint32_t key_length = key.size();
+    std::memcpy(bytes.data(), &key_length, KEY_LENGTH_SIZE);
+    bytes.insert(bytes.end(), key.begin(), key.end());
+    bytes.insert(bytes.end(), value.begin(), value.end());
     return bytes;
-};
+}
 
 inline Payload read_payload(std::span<const std::byte> buffer) {
-    if (buffer.size() < uint32size) throw std::runtime_error("Invalid payload");
+    if (buffer.size() < KEY_LENGTH_SIZE) throw std::runtime_error("Invalid payload");
 
     Payload payload{};
-    std::memcpy(&payload.key_length, buffer.data(), uint32size);
+    std::memcpy(&payload.key_length, buffer.data(), KEY_LENGTH_SIZE);
 
-    if (buffer.size()-uint32size<payload.key_length) throw std::runtime_error("Invalid key in payload");
+    const auto body = buffer.subspan(KEY_LENGTH_SIZE);
+    if (body.size() < payload.key_length) throw std::runtime_error("Invalid key in payload");
 
-    payload.key.resize(payload.key_length);
-    payload.value.resize(buffer.size()-payload.key_length-uint32size);
-    std::memcpy(payload.key.data(), buffer.data()+uint32size, payload.key_length);
-    std::memcpy(payload.value.data(), buffer.data()+uint32size+payload.key_length, buffer.size()-payload.key_length-uint32size);
+    const auto key = body.first(payload.key_length);
+    const auto value = body.subspan(payload.key_length);
+    payload.key.assign(key.begin(), key.end());
+    payload.value.assign(value.begin(), value.end());
     return payload;
-};
+}

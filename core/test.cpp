@@ -1,30 +1,25 @@
-#include "message.hpp"
-#include "store.hpp"
 #include <cstddef>
 #include <iostream>
-#include <vector>
+
 #include "bepsilon.hpp"
 
 int main() {
-    BEpsilon tree = BEpsilon();
-    tree.put({std::byte{0x01}}, {std::byte{0x01}});
+    BEpsilon tree;
 
-    tree.put({std::byte{0x02}}, {std::byte{0x02}});
-
-    tree.put({std::byte{0x03}}, {std::byte{0x03}});
-
-    tree.put({std::byte{0x04}}, {std::byte{0x04}});
-
-    tree.put({std::byte{0x05}}, {std::byte{0x05}});
-    tree.put({std::byte{0x06}}, {std::byte{0x06}});
-    tree.put({std::byte{0x07}}, {std::byte{0x07}});
-    tree.put({std::byte{0x08}}, {std::byte{0x08}});
-    std::vector<std::byte> key {std::byte{0x08}};
-    auto value = *tree.get(key);
-    for (std::byte byte: value) {
-        std::cout<<std::to_integer<int>(byte);
+    // 20 puts, keys 1..20 in a mixed order (7 and 20 share no factor, so each key appears once)
+    for (int i = 0; i < 20; i++) {
+        const int n = (i * 7) % 20 + 1;
+        tree.put({std::byte(n)}, {std::byte(n)});
     }
 
+    // read every key back
+    int found = 0;
+    for (int n = 1; n <= 20; n++) {
+        const auto value = tree.get({std::byte(n)});
+        if (value && *value == Bytes{std::byte(n)}) found++;
+        else std::cout << "MISSING " << n << "\n";
+    }
+    std::cout << "found " << found << " of 20\n";
 
-    return 0;
+    return found == 20 ? 0 : 1;
 }

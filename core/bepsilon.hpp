@@ -1,113 +1,112 @@
-//bepsilon.hpp
 #pragma once
-#include <algorithm>
+
 #include <cstddef>
 #include <cstdint>
-#include <cstring>
-#include <iostream>
 #include <iterator>
 #include <memory>
 #include <optional>
 #include <vector>
+
 #include "message.hpp"
 #include "node.hpp"
 #include "store.hpp"
 
-const int page_sizeB = 256000; //page size (B) could be 64kb or 256kb, Be shines with large nodes
-const float buffer_shareE = 0.5; //buffer share (E) (half the node for buffered messages, half for pivots/pointers)
-
+// Small limits so that splits happen early while testing.
+constexpr std::size_t MAX_LEAF_ENTRIES = 4;
+constexpr std::size_t MAX_CHILDREN = 4;
 
 class BEpsilon {
-    public:
-        NodeStore store;
-        PageId root_id;
+public:
+    BEpsilon() : root_id_(store_.alloc(0)) {}
 
-        BEpsilon() {
-            this->root_id = store.alloc(0);
-        };
+    void put(const Bytes& key, const Bytes& value) {
+        apply(find_node(key, 0), {Message{RecordType::Upsert, key, value}});
+    }
 
-        void apply(std::shared_ptr<Node> leaf, std::vector<Message> batch) {
-            for (Message message : batch) {
-                RecordType type = message.type;
-                switch (type) {
-                    case RecordType::Upsert:
-                        leaf->entries[message.key]=message.value;
-                        break;
-                    case RecordType::Delete:
-                        leaf->entries.erase(message.key);
-                        break;
-                };
-                if (leaf->entries.size()>4) {
-                    split(leaf);
-                };
-            };
-        };
+    void del(const Bytes& key) {
+        apply(find_node(key, 0), {Message{RecordType::Delete, key, {}}});
+    }
 
-        std::shared_ptr<Node> search(std::shared_ptr<Node> temp, const std::vector<std::byte> &key, uint64_t height=0) {
-            if (temp->height==height) {
-                return temp;
+    std::optional<Bytes> get(const Bytes& key) {
+        const auto leaf = find_node(key, 0);
+        if (auto it = leaf->entries.find(key); it != leaf->entries.end()) return it->second;
+        return std::nullopt;
+    }
+
+private:
+    // Walks down from the root towards `key` and stops at the given height.
+    std::shared_ptr<Node> find_node(const Bytes& key, std::uint64_t height) {
+        auto node = store_.get(root_id_);
+        while (node->height != height) {
+            node = store_.get(node->children[route(key, *node)]);
+        }
+        return node;
+    }
+
+    void apply(const std::shared_ptr<Node>& leaf, const std::vector<Message>& batch) {
+        for (const Message& message : batch) {
+            switch (message.type) {
+                case RecordType::Upsert:
+                    leaf->entries[message.key] = message.value;
+                    break;
+                case RecordType::Delete:
+                    leaf->entries.erase(message.key);
+                    break;
+                case RecordType::FlushBegin:
+                case RecordType::FlushEnd:
+                case RecordType::Checkpoint:
+                    break; // log-only record types, nothing to apply
             }
-            size_t i = route(key, *temp);
-            PageId child_id = temp->children[i];
-            temp = store.get(child_id);
-            return search(temp, key, height);
+            if (leaf->entries.size() > MAX_LEAF_ENTRIES) split_leaf(leaf);
+        }
+    }
+
+    // Moves the upper half of a full leaf into a new right sibling.
+    void split_leaf(const std::shared_ptr<Node>& leaf) {
+        const auto sibling = store_.get(store_.alloc(leaf->height));
+        const auto mid = std::next(leaf->entries.begin(), leaf->entries.size() / 2);
+        const Bytes separator = mid->first; // copied: `mid` is erased below
+
+        sibling->entries.insert(std::make_move_iterator(mid), std::make_move_iterator(leaf->entries.end()));
+        leaf->entries.erase(mid, leaf->entries.end());
+
+        insert_into_parent(*leaf, separator, sibling->page_id);
+    }
+
+    // Moves the upper half of a full internal node into a new right sibling.
+    // The middle pivot moves up and stays in neither half.
+    void split_internal(const std::shared_ptr<Node>& node) {
+        const auto sibling = store_.get(store_.alloc(node->height));
+        const std::size_t mid = node->children.size() / 2;
+        const Bytes separator = node->pivots[mid];
+
+        sibling->pivots.assign(node->pivots.begin() + mid + 1, node->pivots.end());
+        sibling->children.assign(node->children.begin() + mid + 1, node->children.end());
+        node->pivots.resize(mid);
+        node->children.resize(mid + 1);
+
+        insert_into_parent(*node, separator, sibling->page_id);
+    }
+
+    // Adds `right`, which was just split off `left`, to the level above,
+    // and splits that level too if it becomes full.
+    void insert_into_parent(const Node& left, const Bytes& separator, PageId right) {
+        if (left.page_id == root_id_) {
+            const auto root = store_.get(store_.alloc(left.height + 1));
+            root->pivots = {separator};
+            root->children = {left.page_id, right};
+            root_id_ = root->page_id;
+            return;
         }
 
-        void put(const std::vector<std::byte> &key, const std::vector<std::byte> &value) {
-            Message message {RecordType::Upsert,key,value};
-            std::vector<Message> batch = {message};
-            std::shared_ptr<Node> searcher = store.get(root_id);
-            searcher = search(searcher, key);
-            apply(store.get(searcher->page_id), batch);
-        };
+        const auto parent = find_node(separator, left.height + 1);
+        const std::size_t index = route(separator, *parent);
+        parent->pivots.insert(parent->pivots.begin() + index, separator);
+        parent->children.insert(parent->children.begin() + index + 1, right);
 
-        void del(const std::vector<std::byte> &key) {
-            Message message {RecordType::Delete,key};
-            std::vector<Message> batch = {message};
-            std::shared_ptr<Node> searcher = store.get(root_id);
-            searcher = search(searcher, key);
-            apply(store.get(searcher->page_id), batch);
-        };
+        if (parent->children.size() > MAX_CHILDREN) split_internal(parent);
+    }
 
-        std::optional<std::vector<std::byte>> get(std::vector<std::byte> key) {
-            std::shared_ptr<Node> searcher = store.get(root_id);
-            searcher = search(searcher, key);
-            if (auto it = searcher->entries.find(key); it!=searcher->entries.end()) return it->second;
-            else return std::nullopt;
-        };
-
-        void split(std::shared_ptr<Node> leaf) {
-            std::shared_ptr<Node> new_leaf = store.get(store.alloc(0));
-            auto mid = std::next(leaf->entries.begin(), leaf->entries.size()/2);
-            new_leaf->entries.insert(std::make_move_iterator(mid), std::make_move_iterator(leaf->entries.end()));
-            std::vector<std::byte> pivot_key = mid->first;
-            leaf->entries.erase(mid,leaf->entries.end());
-            if (leaf->page_id==root_id) {
-                PageId new_root = store.alloc(leaf->height+1);
-                std::shared_ptr<Node> new_root_node = store.get(new_root);
-                auto i_key = std::ranges::lower_bound(new_root_node->pivots, pivot_key);
-                new_root_node->pivots.insert(i_key, pivot_key);
-                auto i_left = std::ranges::lower_bound(new_root_node->children, leaf->page_id);
-                new_root_node->children.insert(i_left, leaf->page_id);
-                auto i_right = std::ranges::lower_bound(new_root_node->children, new_leaf->page_id);
-                new_root_node->children.insert(i_right, new_leaf->page_id);
-                root_id = new_root;
-                return;
-            };
-            std::shared_ptr<Node> temp = store.get(root_id);
-            temp = search(temp, pivot_key, leaf->height+1);
-            // auto i_key = std::ranges::lower_bound(temp->pivots, pivot_key);
-            // temp->pivots.insert(i_key,pivot_key);
-            // auto i_left = std::ranges::lower_bound(temp->children, leaf->page_id);
-            // temp->children.insert(i_left, leaf->page_id);
-            // auto i_right = std::ranges::lower_bound(temp->children, new_leaf->page_id);
-            // temp->children.insert(i_right, new_leaf->page_id);
-            auto index = route(pivot_key, *temp);
-            temp->pivots.insert(temp->pivots.begin()+index, pivot_key);
-            temp->children.insert(temp->children.begin()+index+1, new_leaf->page_id);
-
-
-        };
+    NodeStore store_;
+    PageId root_id_;
 };
-
-// bepsilon createBepsilon();
