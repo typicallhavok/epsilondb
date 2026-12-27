@@ -2,8 +2,8 @@
 
 #include <cstddef>
 #include <cstdint>
-#include <iostream>
 #include <iterator>
+#include <map>
 #include <memory>
 #include <optional>
 #include <utility>
@@ -19,7 +19,7 @@ constexpr std::size_t MAX_BUFFER = 3;
 
 class BEpsilon {
 public:
-    BEpsilon(const std::filesystem::path& path) : store_(path), root_id_(store_.get_root_id()) {}
+    explicit BEpsilon(const std::filesystem::path& path) : store_(path), root_id_(store_.get_root_id()) {}
 
     void put(const Bytes& key, const Bytes& value) {
         push(store_.get(root_id_), {Message{RecordType::Upsert, key, value}});
@@ -30,16 +30,17 @@ public:
     }
 
     void save() {
-        root_id_=store_.save(root_id_);
+        root_id_ = store_.save(root_id_);
     }
 
-    std::optional<Bytes> get(const Bytes& key, std::uint64_t height=0) {
+    std::optional<Bytes> get(const Bytes& key) {
         auto node = store_.get(root_id_);
-        while (node->height != height) {
+        while (node->height != 0) {
+            // A buffered message is newer than anything below it.
             if (auto it = node->buffer.find(key); it != node->buffer.end()) {
-                if (it->second.type==RecordType::Delete) return std::nullopt;
+                if (it->second.type == RecordType::Delete) return std::nullopt;
                 return it->second.value;
-            };
+            }
             node = store_.get(node->children[route(key, *node)]);
         }
         if (auto it = node->entries.find(key); it != node->entries.end()) return it->second;
@@ -47,13 +48,60 @@ public:
     }
 
 private:
+    using BufferIterator = std::map<Bytes, Message>::iterator;
+
     // Walks down from the root towards `key` and stops at the given height.
-    std::shared_ptr<Node> find_node(const Bytes& key, std::uint64_t height=0) {
+    std::shared_ptr<Node> find_node(const Bytes& key, std::uint64_t height) {
         auto node = store_.get(root_id_);
         while (node->height != height) {
             node = store_.get(node->children[route(key, *node)]);
         }
         return node;
+    }
+
+    // Removes [first, last) from a node's buffer and returns those messages.
+    static std::vector<Message> take_messages(Node& node, BufferIterator first, BufferIterator last) {
+        std::vector<Message> batch;
+        while (first != last) {
+            batch.push_back(first->second);
+            first = node.buffer.erase(first);
+        }
+        return batch;
+    }
+
+    void push(const std::shared_ptr<Node>& node, std::vector<Message> batch) {
+        node->dirty = true;
+        if (node->height == 0) {
+            apply(node, batch);
+            return;
+        }
+
+        for (const Message& message : batch) node->buffer[message.key] = message;
+        while (node->buffer.size() > MAX_BUFFER) flush_largest_group(node);
+    }
+
+    // Pushes down the buffered messages of whichever child has the most of them.
+    void flush_largest_group(const std::shared_ptr<Node>& node) {
+        auto lower = node->buffer.begin();
+        auto winning_lower = lower;
+        auto winning_upper = lower;
+        PageId winning_child = node->children[0];
+        std::ptrdiff_t largest = 0;
+
+        // Child i gets the keys from pivots[i - 1] up to pivots[i]; the last child gets the rest.
+        for (std::size_t i = 0; i < node->children.size(); i++) {
+            const auto upper = i < node->pivots.size() ? node->buffer.lower_bound(node->pivots[i]) : node->buffer.end();
+            const auto count = std::distance(lower, upper);
+            if (count > largest) {
+                largest = count;
+                winning_child = node->children[i];
+                winning_lower = lower;
+                winning_upper = upper;
+            }
+            lower = upper;
+        }
+
+        push(store_.get(winning_child), take_messages(*node, winning_lower, winning_upper));
     }
 
     void apply(const std::shared_ptr<Node>& leaf, const std::vector<Message>& batch) {
@@ -84,8 +132,8 @@ private:
         leaf->entries.erase(mid, leaf->entries.end());
 
         insert_into_parent(*leaf, separator, sibling->page_id);
-        if (leaf->entries.size()>MAX_LEAF_ENTRIES) split_leaf(leaf);
-        if (sibling->entries.size()>MAX_LEAF_ENTRIES) split_leaf(sibling);
+        if (leaf->entries.size() > MAX_LEAF_ENTRIES) split_leaf(leaf);
+        if (sibling->entries.size() > MAX_LEAF_ENTRIES) split_leaf(sibling);
     }
 
     // Moves the upper half of a full internal node into a new right sibling.
@@ -100,15 +148,9 @@ private:
         node->pivots.resize(mid);
         node->children.resize(mid + 1);
 
-        auto pivot = node->buffer.lower_bound(separator);
-        std::vector<Message> batch;
-        while (pivot!=node->buffer.end()) {
-            batch.push_back(pivot->second);
-            pivot=node->buffer.erase(pivot);
-        };
+        auto batch = take_messages(*node, node->buffer.lower_bound(separator), node->buffer.end());
         insert_into_parent(*node, separator, sibling->page_id);
-        push(sibling, batch);
-
+        push(sibling, std::move(batch));
     }
 
     // Adds `right`, which was just split off `left`, to the level above,
@@ -126,48 +168,9 @@ private:
         const std::size_t index = route(separator, *parent);
         parent->pivots.insert(parent->pivots.begin() + index, separator);
         parent->children.insert(parent->children.begin() + index + 1, right);
-        parent->dirty=true;
-        if (parent->children.size() > MAX_CHILDREN) split_internal(parent);
-    }
+        parent->dirty = true;
 
-    void push(const std::shared_ptr<Node>& node, std::vector<Message> batch) {
-        node->dirty=true;
-        if (node->height==0) {
-            apply(node, batch);
-        } else {
-            for (Message message : batch) {
-                node->buffer[message.key]=message;
-            }
-            while (node->buffer.size()>MAX_BUFFER) {
-                int largest = 0;
-                PageId largest_child = node->children[0];
-                auto lower = node->buffer.begin();
-                auto end = node->buffer.lower_bound(node->pivots[0]);
-                auto winning_lower = lower;
-                auto winning_higher = end;
-                std::vector<Message> push_messages;
-                for (uint64_t i=1;i<node->pivots.size()+2;i++) {
-                    int count = std::distance(lower,end);
-                    if (count>largest) {
-                        largest=count;
-                        largest_child=node->children[i-1];
-                        winning_lower = lower;
-                        winning_higher = end;
-                    }
-                    lower=end;
-                    if (node->pivots.size()<=i) {
-                        end=node->buffer.end();
-                    } else {
-                        end=node->buffer.lower_bound(node->pivots[i]);
-                    }
-                }
-                while (winning_lower!=winning_higher) {
-                    push_messages.push_back(winning_lower->second);
-                    winning_lower = node->buffer.erase(winning_lower);
-                }
-                push(store_.get(largest_child), push_messages);
-            };
-        }
+        if (parent->children.size() > MAX_CHILDREN) split_internal(parent);
     }
 
     NodeStore store_;

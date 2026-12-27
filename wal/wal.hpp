@@ -42,6 +42,11 @@ public:
         if (!buffer_.empty()) sync();
     }
 
+    void clear() {
+        buffer_.clear();
+        file_.truncate(0);
+    }
+
     std::uint64_t upsert(const Bytes& key, const Bytes& value) {
         return append(RecordType::Upsert, get_payload(key, value));
     }
@@ -56,9 +61,11 @@ public:
         buffer_.clear();
     }
 
-    // Returns every intact record. The log is cut at the first damaged one.
-    std::vector<Message> replay() {
-        const Bytes bytes = file_.read();
+    uint64_t log_size() {
+        return file_.size()+buffer_.size();
+    }
+
+    std::vector<Message> decode_messages(Bytes bytes) {
         std::vector<Message> messages;
         std::size_t offset = 0;
 
@@ -93,6 +100,12 @@ public:
             offset = payload_offset + header.record_length;
         }
         return messages;
+    }
+
+    // Returns every intact record. The log is cut at the first damaged one.
+    std::vector<Message> replay() {
+        const Bytes bytes = file_.read();
+        return decode_messages(bytes);
     }
 
 private:

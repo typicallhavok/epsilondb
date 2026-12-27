@@ -41,6 +41,16 @@ public:
         if (::ftruncate(::fileno(file_), new_size) != 0) throw std::runtime_error("ftruncate failed");
     }
 
+    std::uint64_t size() const {
+        std::fflush(file_);
+
+        struct stat st{};
+        if (::fstat(::fileno(file_), &st) != 0) {
+            throw std::runtime_error("fstat failed");
+        }
+        return static_cast<std::uint64_t>(st.st_size);
+    }
+
     std::vector<std::byte> read() {
         struct stat st;
         if (::fstat(::fileno(file_), &st) != 0) throw std::runtime_error("fstat failed");
