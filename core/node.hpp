@@ -16,11 +16,12 @@ constexpr PageId INVALID_PAGE_ID = std::numeric_limits<PageId>::max();
 struct Node {
     PageId page_id;
     uint64_t height;
+    bool dirty;
     std::map<std::vector<std::byte>, std::vector<std::byte>> entries;
     std::vector<std::vector<std::byte>> pivots;
     std::vector<PageId> children;
     std::map<Bytes, Message> buffer;
-    Node(PageId id, uint64_t h) : page_id(id), height(h) {}
+    Node(PageId id, uint64_t h) : page_id(id), height(h), dirty(false) {}
 };
 
 inline size_t route(const std::vector<std::byte> &key, const Node &node) {

@@ -19,7 +19,7 @@ constexpr std::size_t MAX_BUFFER = 3;
 
 class BEpsilon {
 public:
-    BEpsilon() : root_id_(store_.alloc(0)) {}
+    BEpsilon(const std::filesystem::path& path) : store_(path), root_id_(store_.get_root_id()) {}
 
     void put(const Bytes& key, const Bytes& value) {
         push(store_.get(root_id_), {Message{RecordType::Upsert, key, value}});
@@ -27,6 +27,10 @@ public:
 
     void del(const Bytes& key) {
         push(store_.get(root_id_), {Message{RecordType::Delete, key, {}}});
+    }
+
+    void save() {
+        root_id_=store_.save(root_id_);
     }
 
     std::optional<Bytes> get(const Bytes& key, std::uint64_t height=0) {
@@ -122,11 +126,12 @@ private:
         const std::size_t index = route(separator, *parent);
         parent->pivots.insert(parent->pivots.begin() + index, separator);
         parent->children.insert(parent->children.begin() + index + 1, right);
-
+        parent->dirty=true;
         if (parent->children.size() > MAX_CHILDREN) split_internal(parent);
     }
 
     void push(const std::shared_ptr<Node>& node, std::vector<Message> batch) {
+        node->dirty=true;
         if (node->height==0) {
             apply(node, batch);
         } else {

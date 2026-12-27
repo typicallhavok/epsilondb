@@ -4,7 +4,10 @@
 #include "bepsilon.hpp"
 
 int main() {
-    BEpsilon tree;
+    const std::filesystem::path path = "/mnt/d/projs/epsilondb/testdata/tree.edb";
+    std::filesystem::create_directories(path.parent_path());
+    std::filesystem::remove(path); // every run starts from a new database
+    BEpsilon tree(path);
 
     // 20 puts, keys 1..20 in a mixed order (7 and 20 share no factor, so each key appears once)
     for (int i = 0; i < 20; i++) {

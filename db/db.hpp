@@ -12,16 +12,20 @@
 class DB {
     public:
         // `dir` holds the database files; it is created if it does not exist.
-        explicit DB(const std::filesystem::path& dir) : wal_(prepare_log_path(dir), SyncMode::EveryWrite) {
+        explicit DB(const std::filesystem::path& dir) : wal_(prepare_log_path(dir), SyncMode::EveryWrite), tree_(dir/"data.edb") {
             std::vector<Message> replay_messages = wal_.replay();
             for (Message message: replay_messages) {
                 handle_message(message);
             };
         };
 
+        ~DB() {
+            tree_.save();
+        }
+
         void put(const Bytes &key, const Bytes &value) {
             wal_.upsert(key, value);
-            tree.put(key, value);
+            tree_.put(key, value);
         };
 
         void put(std::string key, std::string value) {
@@ -30,24 +34,24 @@ class DB {
 
         void del(const Bytes &key) {
             wal_.remove(key);
-            tree.del(key);
+            tree_.del(key);
         };
 
         void del(std::string key) {
             auto span_key = std::as_bytes(std::span{key});
             const auto bkey = Bytes(span_key.begin(), span_key.end());
             wal_.remove(bkey);
-            tree.del(bkey);
+            tree_.del(bkey);
         }
 
         std::optional<Bytes> get(const Bytes& key) {
-            return tree.get(key);
+            return tree_.get(key);
         };
 
         std::optional<Bytes> get(std::string key) {
             auto span_key = std::as_bytes(std::span{key});
             const auto bkey = Bytes(span_key.begin(), span_key.end());
-            return tree.get(bkey);
+            return tree_.get(bkey);
         };
 
     private:
@@ -65,10 +69,10 @@ class DB {
         void handle_message(Message message) {
             switch (message.type) {
                 case RecordType::Upsert:
-                    tree.put(message.key, message.value);
+                    tree_.put(message.key, message.value);
                     break;
                 case RecordType::Delete:
-                    tree.del(message.key);
+                    tree_.del(message.key);
                     break;
                 case RecordType::FlushBegin:
                     wal_.sync();
@@ -80,6 +84,6 @@ class DB {
         }
 
         Wal wal_;
-        BEpsilon tree = BEpsilon();
+        BEpsilon tree_;
 
 };
