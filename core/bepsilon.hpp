@@ -2,6 +2,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <iostream>
 #include <iterator>
 #include <map>
 #include <memory>
@@ -12,28 +13,41 @@
 #include "node.hpp"
 #include "store.hpp"
 
-// Small limits so that splits happen early while testing.
-constexpr std::size_t MAX_LEAF_ENTRIES = 4;
-constexpr std::size_t MAX_CHILDREN = 4;
-constexpr std::size_t MAX_BUFFER = 3;
+// A leaf splits when it no longer fits in a page. An internal node splits above
+// MAX_CHILDREN, and flushes when its buffered messages pass MAX_BUFFER_BYTES.
+constexpr std::size_t MAX_CHILDREN = 8;
+constexpr std::size_t MAX_BUFFER_BYTES = PAGE_SIZE / 2;
 
 class BEpsilon {
 public:
     explicit BEpsilon(const std::filesystem::path& path) : store_(path), root_id_(store_.get_root_id()) {}
 
     void put(const Bytes& key, const Bytes& value) {
-        push(store_.get(root_id_), {Message{RecordType::Upsert, key, value}});
+        push_to_root(Message{RecordType::Upsert, key, value});
     }
 
     void del(const Bytes& key) {
-        push(store_.get(root_id_), {Message{RecordType::Delete, key, {}}});
+        push_to_root(Message{RecordType::Delete, key, {}});
     }
 
     void save() {
         root_id_ = store_.save(root_id_);
     }
 
+    // Every pair with begin_key <= key < end_key, in key order.
+    std::map<Bytes, Bytes> range_scan(const Bytes& begin_key, const Bytes& end_key) {
+        store_.trim_cache();
+        std::map<Bytes, Bytes> final_map;
+        if (begin_key > end_key) {
+            std::cerr<<"\n[Error] start cannot be greater than end in range\n";
+            return final_map;
+        }
+        walk(store_.get(root_id_), final_map, begin_key, end_key);
+        return final_map;
+    }
+
     std::optional<Bytes> get(const Bytes& key) {
+        store_.trim_cache();
         auto node = store_.get(root_id_);
         while (node->height != 0) {
             // A buffered message is newer than anything below it.
@@ -48,7 +62,12 @@ public:
     }
 
 private:
-    using BufferIterator = std::map<Bytes, Message>::iterator;
+    void push_to_root(Message message) {
+        store_.trim_cache();
+        std::vector<Message> batch;
+        batch.push_back(std::move(message)); // a braced list would copy it
+        push(store_.get(root_id_), std::move(batch));
+    }
 
     // Walks down from the root towards `key` and stops at the given height.
     std::shared_ptr<Node> find_node(const Bytes& key, std::uint64_t height) {
@@ -59,16 +78,6 @@ private:
         return node;
     }
 
-    // Removes [first, last) from a node's buffer and returns those messages.
-    static std::vector<Message> take_messages(Node& node, BufferIterator first, BufferIterator last) {
-        std::vector<Message> batch;
-        while (first != last) {
-            batch.push_back(first->second);
-            first = node.buffer.erase(first);
-        }
-        return batch;
-    }
-
     void push(const std::shared_ptr<Node>& node, std::vector<Message> batch) {
         node->dirty = true;
         if (node->height == 0) {
@@ -76,8 +85,8 @@ private:
             return;
         }
 
-        for (const Message& message : batch) node->buffer[message.key] = message;
-        while (node->buffer.size() > MAX_BUFFER) flush_largest_group(node);
+        for (Message& message : batch) node->add_message(std::move(message));
+        while (node->buffer_bytes > MAX_BUFFER_BYTES) flush_largest_group(node);
     }
 
     // Pushes down the buffered messages of whichever child has the most of them.
@@ -101,17 +110,17 @@ private:
             lower = upper;
         }
 
-        push(store_.get(winning_child), take_messages(*node, winning_lower, winning_upper));
+        push(store_.get(winning_child), node->take_messages(winning_lower, winning_upper));
     }
 
-    void apply(const std::shared_ptr<Node>& leaf, const std::vector<Message>& batch) {
-        for (const Message& message : batch) {
+    void apply(const std::shared_ptr<Node>& leaf, std::vector<Message>& batch) {
+        for (Message& message : batch) {
             switch (message.type) {
                 case RecordType::Upsert:
-                    leaf->entries[message.key] = message.value;
+                    leaf->set_entry(std::move(message.key), std::move(message.value));
                     break;
                 case RecordType::Delete:
-                    leaf->entries.erase(message.key);
+                    leaf->erase_entry(message.key);
                     break;
                 case RecordType::FlushBegin:
                 case RecordType::FlushEnd:
@@ -119,7 +128,7 @@ private:
                     break; // log-only record types, nothing to apply
             }
         }
-        if (leaf->entries.size() > MAX_LEAF_ENTRIES) split_leaf(leaf);
+        if (encoded_size(*leaf) > PAGE_SIZE) split_leaf(leaf);
     }
 
     // Moves the upper half of a full leaf into a new right sibling.
@@ -128,12 +137,11 @@ private:
         const auto mid = std::next(leaf->entries.begin(), leaf->entries.size() / 2);
         const Bytes separator = mid->first; // copied: `mid` is erased below
 
-        sibling->entries.insert(std::make_move_iterator(mid), std::make_move_iterator(leaf->entries.end()));
-        leaf->entries.erase(mid, leaf->entries.end());
+        leaf->move_entries_to(*sibling, mid);
 
         insert_into_parent(*leaf, separator, sibling->page_id);
-        if (leaf->entries.size() > MAX_LEAF_ENTRIES) split_leaf(leaf);
-        if (sibling->entries.size() > MAX_LEAF_ENTRIES) split_leaf(sibling);
+        if (encoded_size(*leaf) > PAGE_SIZE) split_leaf(leaf);
+        if (encoded_size(*sibling) > PAGE_SIZE) split_leaf(sibling);
     }
 
     // Moves the upper half of a full internal node into a new right sibling.
@@ -148,7 +156,7 @@ private:
         node->pivots.resize(mid);
         node->children.resize(mid + 1);
 
-        auto batch = take_messages(*node, node->buffer.lower_bound(separator), node->buffer.end());
+        auto batch = node->take_messages(node->buffer.lower_bound(separator), node->buffer.end());
         insert_into_parent(*node, separator, sibling->page_id);
         push(sibling, std::move(batch));
     }
@@ -171,6 +179,29 @@ private:
         parent->dirty = true;
 
         if (parent->children.size() > MAX_CHILDREN) split_internal(parent);
+    }
+
+    // Adds this subtree's part of the range to final_map. The children go first,
+    // so that this node's buffered messages, which are newer, overwrite theirs.
+    void walk(const std::shared_ptr<Node>& node, std::map<Bytes, Bytes>& final_map, const Bytes& begin_key, const Bytes& end_key) {
+        if (node->height == 0) {
+            const auto end = node->entries.lower_bound(end_key);
+            for (auto it = node->entries.lower_bound(begin_key); it != end; ++it) {
+                final_map[it->first] = it->second;
+            }
+            return;
+        }
+
+        const std::size_t end_index = route(end_key, *node);
+        for (std::size_t i = route(begin_key, *node); i <= end_index; i++) {
+            walk(store_.get(node->children[i]), final_map, begin_key, end_key);
+        }
+
+        const auto end = node->buffer.lower_bound(end_key);
+        for (auto it = node->buffer.lower_bound(begin_key); it != end; ++it) {
+            if (it->second.type == RecordType::Upsert) final_map[it->first] = it->second.value;
+            else if (it->second.type == RecordType::Delete) final_map.erase(it->first);
+        }
     }
 
     NodeStore store_;

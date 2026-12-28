@@ -32,6 +32,11 @@ struct Payload {
 
 constexpr std::size_t KEY_LENGTH_SIZE = sizeof(std::uint32_t);
 
+// Bytes a message takes in an encoded node: type, two u32 lengths, key and value.
+inline std::size_t get_message_size(const Message& message) {
+    return sizeof(RecordType) + 2 * sizeof(std::uint32_t) + message.key.size() + message.value.size();
+}
+
 inline Bytes get_payload(const Bytes& key, const Bytes& value) {
     Bytes bytes(KEY_LENGTH_SIZE);
     const std::uint32_t key_length = key.size();

@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cassert>
 #include <cstddef>
 #include <cstdint>
 #include <cstring>
@@ -48,8 +49,20 @@ inline std::pair<Bytes, Bytes> read_key_value(std::span<const std::byte> in, std
     return {std::move(key), std::move(value)};
 }
 
+// The length of encode_node(node), worked out without building it.
+// The cost depends on the number of pivots only, not on the entries or messages.
+inline std::size_t encoded_size(const Node& node) {
+    constexpr std::size_t COUNT = sizeof(std::uint32_t);
+    if (node.height == 0) return NODE_HEADER_SIZE + COUNT + node.entry_bytes;
+
+    std::size_t size = NODE_HEADER_SIZE + 3 * COUNT + node.children.size() * sizeof(PageId) + node.buffer_bytes;
+    for (const Bytes& pivot : node.pivots) size += COUNT + pivot.size();
+    return size;
+}
+
 inline Bytes encode_node(const Node& node) {
     Bytes out;
+    out.reserve(encoded_size(node));
     append_int<std::uint32_t>(out, NODE_MAGIC);
     append_int<std::uint32_t>(out, 0); // crc32, filled in below
     append_int<std::uint32_t>(out, 0); // length, filled in below
@@ -76,6 +89,7 @@ inline Bytes encode_node(const Node& node) {
         }
     }
 
+    assert(out.size() == encoded_size(node)); // catches a byte count that has drifted
     const std::uint32_t length = out.size();
     std::memcpy(out.data() + NODE_LENGTH_OFFSET, &length, sizeof(length));
     const std::uint32_t crc = node_checksum(out);
@@ -101,7 +115,8 @@ inline std::shared_ptr<Node> decode_node(std::span<const std::byte> page) {
     if (height == 0) {
         const auto count = read_int<std::uint32_t>(in, offset);
         for (std::uint32_t i = 0; i < count; i++) {
-            node->entries.insert(read_key_value(in, offset));
+            auto [key, value] = read_key_value(in, offset);
+            node->set_entry(std::move(key), std::move(value));
         }
     } else {
         const auto pivot_count = read_int<std::uint32_t>(in, offset);
@@ -123,8 +138,7 @@ inline std::shared_ptr<Node> decode_node(std::span<const std::byte> page) {
                 throw std::runtime_error("Unknown message type");
             }
             auto [key, value] = read_key_value(in, offset);
-            Message message{type, key, std::move(value)};
-            node->buffer.emplace(std::move(key), std::move(message));
+            node->add_message(Message{type, std::move(key), std::move(value)});
         }
     }
 

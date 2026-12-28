@@ -10,6 +10,8 @@
 #include <string_view>
 
 constexpr uint64_t MAX_WAL_SIZE = 1ULL << 22;
+constexpr uint MAX_KEY_SIZE = 128;
+constexpr uint MAX_VALUE_SIZE = 1024;
 
 class DB {
     public:
@@ -26,6 +28,10 @@ class DB {
         }
 
         void put(const Bytes& key, const Bytes& value) {
+            if (key.size()>MAX_KEY_SIZE || value.size()>MAX_VALUE_SIZE) {
+                std::cerr << "[Error] Payload too large";
+                return;
+            }
             wal_.upsert(key, value);
             tree_.put(key, value);
             if (wal_.log_size()>MAX_WAL_SIZE) {
@@ -38,11 +44,19 @@ class DB {
         }
 
         void del(const Bytes& key) {
+            if (key.size()>MAX_KEY_SIZE) {
+                std::cerr << "[Error] Payload too large";
+                return;
+            }
             wal_.remove(key);
             tree_.del(key);
             if (wal_.log_size()>MAX_WAL_SIZE) {
                 checkpoint();
             }
+        }
+
+        std::map<Bytes, Bytes> range_scan(const Bytes& begin_key, const Bytes& end_key) {
+            return tree_.range_scan(begin_key, end_key);
         }
 
         void del(const std::string& key) {

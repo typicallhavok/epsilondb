@@ -25,13 +25,13 @@ int main() {
     std::filesystem::remove(path);
 
     Node leaf(5, 0);
-    leaf.entries[bytes_of("apple")] = bytes_of("red");
-    leaf.entries[bytes_of("banana")] = bytes_of("yellow");
+    leaf.set_entry(bytes_of("apple"), bytes_of("red"));
+    leaf.set_entry(bytes_of("banana"), bytes_of("yellow"));
 
     Node internal(2, 1);
     internal.pivots = {bytes_of("m")};
     internal.children = {5, 7};
-    internal.buffer.emplace(bytes_of("kiwi"), Message{RecordType::Delete, bytes_of("kiwi"), {}});
+    internal.add_message(Message{RecordType::Delete, bytes_of("kiwi"), {}});
 
     {
         Pager pager(path);
