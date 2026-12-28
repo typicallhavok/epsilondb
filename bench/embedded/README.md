@@ -31,7 +31,7 @@ script removes the container and the volume when it ends.
 | `PAYLOADS`   | `small medium large` | |
 | `ENGINES`    | `epsilondb sqlite rocksdb` | |
 | `CPUS`, `MEM` | 4, 4g  | container limits, the same for every engine |
-| `CACHE_MB`   | 64      | each engine's own cache budget |
+| `CACHE_MB`   | 256     | each engine's own cache budget |
 | `LOAD_BATCH` | 1       | records per commit during the load |
 | `THREADS`    | 16      | writers in the concurrent durable phase |
 | `OUT`, `RAW` | see above | output files |

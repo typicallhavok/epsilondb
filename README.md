@@ -174,6 +174,9 @@ cmake -S . -B build-asan -DEPSILONDB_SANITIZE=address,undefined   # or thread
 The tests cover the tree against `std::map` across page shapes, recovery after
 `kill -9`, torn and damaged files, a full disk, concurrent clients and bad requests.
 
+To run them in Docker, or to reproduce the comparisons with other databases, see
+[tests/README.md](tests/README.md).
+
 ## Limits
 
 - Reads run in parallel, but one write at a time works in the tree.
