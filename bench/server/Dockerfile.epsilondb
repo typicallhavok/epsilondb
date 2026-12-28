@@ -1,0 +1,14 @@
+# EpsilonDB for the benchmark only. Build context: the repository root.
+FROM debian:trixie-slim AS build
+RUN apt-get update && apt-get install -y --no-install-recommends g++ cmake make zlib1g-dev
+WORKDIR /src
+COPY . .
+RUN cmake -S . -B /build -DCMAKE_BUILD_TYPE=Release -DEPSILONDB_TESTS=OFF \
+ && cmake --build /build -j --target epsilondb
+
+FROM debian:trixie-slim
+RUN apt-get update && apt-get install -y --no-install-recommends zlib1g && rm -rf /var/lib/apt/lists/*
+COPY --from=build /build/epsilondb /usr/local/bin/epsilondb
+RUN mkdir /data
+EXPOSE 7379
+ENTRYPOINT ["epsilondb"]

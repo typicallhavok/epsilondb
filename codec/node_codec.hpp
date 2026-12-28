@@ -97,8 +97,9 @@ inline Bytes encode_node(const Node& node) {
     return out;
 }
 
-// Throws std::runtime_error if `page` does not hold an intact node.
-inline std::shared_ptr<Node> decode_node(std::span<const std::byte> page) {
+// Returns the encoded node at the start of `page`, after checking its magic, length
+// and checksum. Throws std::runtime_error if it is not intact.
+inline std::span<const std::byte> check_node(std::span<const std::byte> page) {
     std::size_t offset = 0;
     if (read_int<std::uint32_t>(page, offset) != NODE_MAGIC) throw std::runtime_error("Not a node page");
     const auto crc = read_int<std::uint32_t>(page, offset);
@@ -107,6 +108,36 @@ inline std::shared_ptr<Node> decode_node(std::span<const std::byte> page) {
 
     const auto in = page.first(length);
     if (node_checksum(in) != crc) throw std::runtime_error("Node checksum mismatch");
+    return in;
+}
+
+// A part of an encoded leaf, read in place.
+inline std::span<const std::byte> view_bytes(std::span<const std::byte> in, std::size_t& offset, std::size_t count) {
+    if (offset > in.size() || in.size() - offset < count) throw std::runtime_error("Unexpected end of data");
+    const auto part = in.subspan(offset, count);
+    offset += count;
+    return part;
+}
+
+// Calls visit(key, value) for the entries of a leaf that check_node has returned, in
+// key order, until it returns false. Nothing is copied.
+template <typename Visit>
+void visit_leaf_entries(std::span<const std::byte> in, Visit visit) {
+    std::size_t offset = NODE_HEADER_SIZE;
+    const auto count = read_int<std::uint32_t>(in, offset);
+    for (std::uint32_t i = 0; i < count; i++) {
+        const auto key_length = read_int<std::uint32_t>(in, offset);
+        const auto value_length = read_int<std::uint32_t>(in, offset);
+        const auto key = view_bytes(in, offset, key_length);
+        const auto value = view_bytes(in, offset, value_length);
+        if (!visit(key, value)) return;
+    }
+}
+
+// Throws std::runtime_error if `page` does not hold an intact node.
+inline std::shared_ptr<Node> decode_node(std::span<const std::byte> page) {
+    const auto in = check_node(page);
+    std::size_t offset = NODE_LENGTH_OFFSET + sizeof(std::uint32_t);
 
     const auto page_id = read_int<std::uint64_t>(in, offset);
     const auto height = read_int<std::uint64_t>(in, offset);

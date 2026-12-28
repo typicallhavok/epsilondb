@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EpsilonDB: a key-value database built on a Bε-tree</title>
+<meta name="description" content="A small key-value database server written from scratch in C++20: a Bε-tree, copy-on-write pages, a write-ahead log with group commit, and the Redis protocol.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23a8430f'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='24' fill='%23fff' text-anchor='middle'%3E%CE%B5%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script>
+  document.documentElement.classList.add("js");
+  try {
+    var saved = localStorage.getItem("epsilondb-theme");
+    if (saved === "light" || saved === "dark") document.documentElement.setAttribute("data-theme", saved);
+  } catch (e) {}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="#main"><span class="mark" aria-hidden="true">ε</span>EpsilonDB</a>
+    <nav aria-label="Sections">
+      <a href="#quickstart">Quick start</a>
+      <a href="#writes">Write path</a>
+      <a href="#tradeoffs">Trade-offs</a>
+      <a href="#features">Features</a>
+      <a href="#benchmarks">Benchmarks</a>
+      <a href="https://github.com/typicallhavok/epsilondb">GitHub</a>
+    </nav>
+    <button type="button" id="theme" class="theme" hidden>Dark theme</button>
+  </div>
+</header>
+
+<main id="main">
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="hero-text">
+    <p class="eyebrow">Version 1.0.0 · written from scratch in C++20</p>
+    <h1 id="hero-title">A key-value database whose writes travel in batches.</h1>
+    <p class="lede">EpsilonDB is a small database server built on a <strong>Bε-tree</strong>: new writes wait in buffers inside the tree and move down together. Copy-on-write pages, a write-ahead log with group commit, and the Redis protocol on the wire.</p>
+    <p class="actions">
+      <a class="button primary" href="#quickstart">Run it</a>
+      <a class="button" href="https://github.com/typicallhavok/epsilondb">Read the source</a>
+    </p>
+    <p class="aside">A student project: deliberately small, and honest about what it leaves out.</p>
+  </div>
+
+  <figure class="terminal" aria-label="Example session with the EpsilonDB command line client">
+    <figcaption><span>epsilondb cli</span><span>port 7379</span></figcaption>
+<pre tabindex="0"><code><span class="p">$</span> epsilondb cli
+<span class="p">127.0.0.1:7379&gt;</span> <span class="c">SET sensor:001 "21.4 C"</span>
+OK
+<span class="p">127.0.0.1:7379&gt;</span> <span class="c">SET sensor:002 "19.8 C"</span>
+OK
+<span class="p">127.0.0.1:7379&gt;</span> <span class="c">GET sensor:001</span>
+"21.4 C"
+<span class="p">127.0.0.1:7379&gt;</span> <span class="c">RANGE sensor: sensor; LIMIT 10</span>
+1) "sensor:001"
+2) "21.4 C"
+3) "sensor:002"
+4) "19.8 C"
+<span class="p">127.0.0.1:7379&gt;</span> <span class="c">DEL sensor:002</span>
+(integer) 1
+<span class="p">127.0.0.1:7379&gt;</span> <span class="c">GET sensor:002</span>
+(nil)</code></pre>
+  </figure>
+</section>
+
+<div class="wrap">
+  <dl class="specs">
+    <div><dt>Index</dt><dd>Bε-tree, 16 KiB pages by default</dd></div>
+    <div><dt>Durability</dt><dd>Write-ahead log, synced before the reply</dd></div>
+    <div><dt>Protocol</dt><dd>RESP2, works with <code>redis-cli</code></dd></div>
+    <div><dt>Size</dt><dd>About 2,900 lines of C++, tests aside</dd></div>
+  </dl>
+</div>
+
+<section id="quickstart" class="wrap block" aria-labelledby="quickstart-title">
+  <header class="block-head">
+    <h2 id="quickstart-title">Quick start</h2>
+    <p>EpsilonDB runs on Linux. It listens on port 7379.</p>
+  </header>
+
+  <div class="tabs">
+    <div class="tablist" role="tablist" aria-label="Installation method">
+      <button type="button" role="tab" id="tab-docker" aria-controls="panel-docker" aria-selected="true">Docker</button>
+      <button type="button" role="tab" id="tab-linux" aria-controls="panel-linux" aria-selected="false" tabindex="-1">Linux install</button>
+      <button type="button" role="tab" id="tab-source" aria-controls="panel-source" aria-selected="false" tabindex="-1">From source</button>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-docker" aria-labelledby="tab-docker">
+      <h3>Docker</h3>
+      <p>Start the server, with data kept in a named volume:</p>
+      <div class="cmd"><pre tabindex="0"><code>docker run -d --name epsilondb -p 127.0.0.1:7379:7379 -v epsilondb-data:/data typicallhavok/epsilondb</code></pre><button type="button" class="copy">Copy</button></div>
+      <p>Open a prompt inside the container:</p>
+      <div class="cmd"><pre tabindex="0"><code>docker exec -it epsilondb epsilondb cli</code></pre><button type="button" class="copy">Copy</button></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-linux" aria-labelledby="tab-linux">
+      <h3>Linux install</h3>
+      <p>The script installs build tools if needed (apt, dnf or pacman), builds EpsilonDB and runs it as a systemd service:</p>
+      <div class="cmd"><pre tabindex="0"><code>git clone https://github.com/typicallhavok/epsilondb.git
+cd epsilondb
+sudo ./packaging/install.sh</code></pre><button type="button" class="copy">Copy</button></div>
+      <p>Then open a prompt. Settings live in <code class="nw">/etc/epsilondb/epsilondb.conf</code>.</p>
+      <div class="cmd"><pre tabindex="0"><code>epsilondb cli</code></pre><button type="button" class="copy">Copy</button></div>
+    </div>
+
+    <div class="panel" role="tabpanel" id="panel-source" aria-labelledby="tab-source">
+      <h3>From source</h3>
+      <p>You need a C++20 compiler, CMake 3.20 or newer, and zlib.</p>
+      <div class="cmd"><pre tabindex="0"><code>git clone https://github.com/typicallhavok/epsilondb.git
+cd epsilondb
+cmake -B build
+cmake --build build -j
+./build/epsilondb server --dir ./data</code></pre><button type="button" class="copy">Copy</button></div>
+      <p>In a second terminal:</p>
+      <div class="cmd"><pre tabindex="0"><code>./build/epsilondb cli</code></pre><button type="button" class="copy">Copy</button></div>
+    </div>
+  </div>
+  <p class="note">Already have Redis tools? <code class="nw">redis-cli -p 7379</code> and Redis client libraries work for the <a href="#commands">supported commands</a>. Before listening beyond your own machine, set <code class="nw">--password</code>; there is no TLS.</p>
+</section>
+
+<section id="writes" class="wrap block" aria-labelledby="writes-title">
+  <header class="block-head">
+    <h2 id="writes-title">How a write travels</h2>
+    <p>Three stops: the log makes it durable, the tree batches it, and a checkpoint folds the log into pages.</p>
+  </header>
+
+  <article class="step">
+    <div class="step-text">
+      <p class="step-no">1 · The log</p>
+      <h3>Append, then share the disk sync</h3>
+      <p>Each <code>SET</code> or <code>DEL</code> is appended to a checksummed write-ahead log and applied to the tree in memory. The reply is held until the log record is on disk.</p>
+      <p>Disk syncs are slow, so writers share them. One writer syncs at a time, and that sync covers every record appended before it. Writers who arrive while the disk is busy are all covered by the next one. Pipelined commands on a connection wait once, together.</p>
+      <p class="fine">A concurrent <code>GET</code> can see a write a moment before it is durable.</p>
+    </div>
+    <figure class="diagram">
+      <div class="scroll" tabindex="0" role="group" aria-label="Group commit diagram, scrollable">
+        <svg viewBox="0 0 720 270" role="img" aria-labelledby="gc-title gc-desc">
+          <title id="gc-title">Group commit: three writes, two disk syncs</title>
+          <desc id="gc-desc">Writer A appends record 41 and starts a disk sync. Writers B and C append records 42 and 43 while that sync is running, and wait. A replies when the first sync ends. A second sync then covers records 42 and 43 together, and B and C both reply.</desc>
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" class="d-arrowhead"/></marker>
+          </defs>
+
+          <g class="d-lane">
+            <line x1="100" y1="62" x2="700" y2="62"/>
+            <line x1="100" y1="128" x2="700" y2="128"/>
+            <line x1="100" y1="194" x2="700" y2="194"/>
+          </g>
+          <text x="10" y="66">Writer A</text>
+          <text x="10" y="132">Writer B</text>
+          <text x="10" y="198">Writer C</text>
+
+          <rect class="d-box" x="108" y="46" width="78" height="32" rx="4"/>
+          <text class="d-mono" x="147" y="66" text-anchor="middle">log 41</text>
+          <rect class="d-sync" x="192" y="46" width="180" height="32" rx="4"/>
+          <text class="d-on-accent" x="282" y="66" text-anchor="middle">sync 1: covers 41</text>
+          <text class="d-ok" x="384" y="56">OK</text>
+
+          <rect class="d-box" x="222" y="112" width="78" height="32" rx="4"/>
+          <text class="d-mono" x="261" y="132" text-anchor="middle">log 42</text>
+          <rect class="d-wait" x="306" y="112" width="66" height="32" rx="4"/>
+          <text class="d-small" x="339" y="132" text-anchor="middle">waits</text>
+          <rect class="d-sync" x="378" y="112" width="180" height="32" rx="4"/>
+          <text class="d-on-accent" x="468" y="132" text-anchor="middle">sync 2: covers 42, 43</text>
+          <text class="d-ok" x="570" y="122">OK</text>
+
+          <rect class="d-box" x="276" y="178" width="78" height="32" rx="4"/>
+          <text class="d-mono" x="315" y="198" text-anchor="middle">log 43</text>
+          <rect class="d-wait" x="360" y="178" width="198" height="32" rx="4"/>
+          <text class="d-small" x="459" y="198" text-anchor="middle">waits, never syncs</text>
+          <text class="d-ok" x="570" y="188">OK</text>
+
+          <line class="d-flow" x1="108" y1="238" x2="690" y2="238" marker-end="url(#arrow)"/>
+          <text class="d-small" x="108" y="258">time</text>
+          <text class="d-small" x="690" y="258" text-anchor="end">3 writes, 2 disk syncs</text>
+        </svg>
+      </div>
+      <p class="scroll-hint">Scroll the diagram sideways to see all of it.</p>
+    </figure>
+  </article>
+
+  <article class="step">
+    <div class="step-text">
+      <p class="step-no">2 · The tree</p>
+      <h3>Buffer high up, flush the biggest group</h3>
+      <p>A write does not go straight to its leaf. It becomes a message in the root’s buffer, replacing any older message for the same key.</p>
+      <p>When a buffer passes its limit (about 8 KiB by default), the messages bound for whichever child has the most are pushed down together. One visit to a child then delivers many writes.</p>
+      <p>A read follows a single path from the root. The first buffered message it meets for its key is the newest, so it can stop there.</p>
+    </div>
+    <figure class="diagram">
+      <div class="scroll" tabindex="0" role="group" aria-label="Bε-tree diagram, scrollable">
+        <svg viewBox="0 0 720 390" role="img" aria-labelledby="tree-title tree-desc">
+          <title id="tree-title">A Bε-tree with buffered messages</title>
+          <desc id="tree-desc">The root has pivots g and p and a full buffer of messages. Four of them, for keys j, k, m and n, belong to the middle child, the largest group, so they are flushed down to it together. Leaves at the bottom hold sorted key-value pairs.</desc>
+
+          <g class="d-edge">
+            <path d="M225 100 L120 188"/>
+            <path d="M360 100 L360 188"/>
+            <path d="M495 100 L600 188"/>
+            <path d="M80 268 L62 320"/><path d="M160 268 L178 320"/>
+            <path d="M320 268 L302 320"/><path d="M400 268 L418 320"/>
+            <path d="M560 268 L542 320"/><path d="M640 268 L658 320"/>
+          </g>
+
+          <rect class="d-box" x="165" y="12" width="390" height="88" rx="6"/>
+          <text x="177" y="32">root</text>
+          <text class="d-mono" x="543" y="32" text-anchor="end">pivots  g · p</text>
+          <text class="d-small" x="177" y="58">buffer</text>
+
+          <rect class="d-group" x="264" y="66" width="194" height="28" rx="4"/>
+          <g class="d-chip"><rect x="216" y="69" width="40" height="22" rx="3"/><text x="236" y="84">+b</text></g>
+          <g class="d-chip hot"><rect x="269" y="69" width="40" height="22" rx="3"/><text x="289" y="84">+j</text></g>
+          <g class="d-chip hot"><rect x="316" y="69" width="40" height="22" rx="3"/><text x="336" y="84">+k</text></g>
+          <g class="d-chip hot"><rect x="363" y="69" width="40" height="22" rx="3"/><text x="383" y="84">−m</text></g>
+          <g class="d-chip hot"><rect x="410" y="69" width="40" height="22" rx="3"/><text x="430" y="84">+n</text></g>
+          <g class="d-chip"><rect x="466" y="69" width="40" height="22" rx="3"/><text x="486" y="84">+t</text></g>
+
+          <line class="d-flush" x1="360" y1="100" x2="360" y2="185" marker-end="url(#arrow-hot)"/>
+          <defs>
+            <marker id="arrow-hot" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" class="d-arrowhead hot"/></marker>
+          </defs>
+          <text class="d-accent" x="374" y="140">flush the largest group</text>
+          <text class="d-small" x="374" y="158">4 messages, one visit</text>
+
+          <g>
+            <rect class="d-box" x="20" y="188" width="200" height="80" rx="6"/>
+            <text class="d-small" x="32" y="208">keys below g</text>
+            <text class="d-mono" x="208" y="208" text-anchor="end">pivot d</text>
+            <g class="d-chip"><rect x="32" y="232" width="40" height="22" rx="3"/><text x="52" y="247">+a</text></g>
+
+            <rect class="d-box hot" x="260" y="188" width="200" height="80" rx="6"/>
+            <text class="d-small" x="272" y="208">keys g up to p</text>
+            <text class="d-mono" x="448" y="208" text-anchor="end">pivot l</text>
+            <g class="d-chip"><rect x="272" y="232" width="34" height="22" rx="3"/><text x="289" y="247">+h</text></g>
+            <g class="d-chip incoming"><rect x="311" y="232" width="34" height="22" rx="3"/><text x="328" y="247">+j</text></g>
+            <g class="d-chip incoming"><rect x="348" y="232" width="34" height="22" rx="3"/><text x="365" y="247">+k</text></g>
+            <g class="d-chip incoming"><rect x="385" y="232" width="34" height="22" rx="3"/><text x="402" y="247">−m</text></g>
+            <g class="d-chip incoming"><rect x="422" y="232" width="34" height="22" rx="3"/><text x="439" y="247">+n</text></g>
+
+            <rect class="d-box" x="500" y="188" width="200" height="80" rx="6"/>
+            <text class="d-small" x="512" y="208">keys p and up</text>
+            <text class="d-mono" x="688" y="208" text-anchor="end">pivot v</text>
+            <g class="d-chip"><rect x="512" y="232" width="40" height="22" rx="3"/><text x="532" y="247">−r</text></g>
+            <g class="d-chip"><rect x="558" y="232" width="40" height="22" rx="3"/><text x="578" y="247">+w</text></g>
+          </g>
+
+          <g class="d-leaf">
+            <rect x="12" y="320" width="100" height="34" rx="4"/><text x="62" y="342">a c</text>
+            <rect x="128" y="320" width="100" height="34" rx="4"/><text x="178" y="342">d f</text>
+            <rect x="252" y="320" width="100" height="34" rx="4"/><text x="302" y="342">g i</text>
+            <rect x="368" y="320" width="100" height="34" rx="4"/><text x="418" y="342">l m o</text>
+            <rect x="492" y="320" width="100" height="34" rx="4"/><text x="542" y="342">r s</text>
+            <rect x="608" y="320" width="100" height="34" rx="4"/><text x="658" y="342">v z</text>
+          </g>
+          <text class="d-small" x="12" y="380">leaves: sorted key-value pairs</text>
+          <text class="d-small" x="708" y="380" text-anchor="end">+ put   − delete</text>
+        </svg>
+      </div>
+      <p class="scroll-hint">Scroll the diagram sideways to see all of it.</p>
+    </figure>
+  </article>
+
+  <article class="step">
+    <div class="step-text">
+      <p class="step-no">3 · The checkpoint</p>
+      <h3>Never overwrite the live tree</h3>
+      <p>When the log passes its limit (64 MiB by default), on <code>SAVE</code>, or at clean shutdown, changed nodes are written to <em>new</em> pages. A moved child means a changed parent, so the change climbs to a new root.</p>
+      <p>Only after those pages are synced is one of two checksummed superblocks pointed at the new root. They take turns, so a torn write leaves the previous one intact. Then the log starts over and the old pages become free for reuse.</p>
+      <p>On restart, EpsilonDB takes the newest intact superblock and replays the log, cutting it at the first damaged record.</p>
+    </div>
+    <figure class="diagram">
+      <div class="scroll" tabindex="0" role="group" aria-label="Checkpoint diagram, scrollable">
+        <svg viewBox="0 0 720 300" role="img" aria-labelledby="cow-title cow-desc">
+          <title id="cow-title">Copy-on-write checkpoint with two superblocks</title>
+          <desc id="cow-desc">One leaf changed. It, its parent and the root are written to new pages. The new root shares the unchanged subtree with the old one. Superblock slot 0 is then pointed at the new root, while slot 1 still points at the previous root.</desc>
+
+          <rect class="d-box hot" x="40" y="12" width="240" height="48" rx="6"/>
+          <text x="54" y="33">superblock, page 0</text>
+          <text class="d-mono" x="54" y="51">save 8, written last</text>
+          <rect class="d-box" x="440" y="12" width="240" height="48" rx="6"/>
+          <text x="454" y="33">superblock, page 1</text>
+          <text class="d-mono" x="454" y="51">save 7, still intact</text>
+
+          <g class="d-edge">
+            <path d="M160 60 L220 100"/>
+            <path d="M560 60 L500 100"/>
+            <path d="M470 134 L420 180"/><path d="M530 134 L580 180"/>
+            <path d="M400 214 L370 254"/><path d="M430 214 L470 254"/>
+          </g>
+          <g class="d-edge hot">
+            <path d="M190 134 L140 180"/>
+            <path d="M120 214 L110 254"/>
+          </g>
+          <g class="d-edge shared">
+            <path d="M250 134 C 300 160, 480 140, 570 180"/>
+            <path d="M160 214 C 220 240, 390 225, 462 254"/>
+          </g>
+
+          <rect class="d-box hot" x="160" y="100" width="120" height="34" rx="4"/><text x="220" y="122" text-anchor="middle">new root</text>
+          <rect class="d-box" x="440" y="100" width="120" height="34" rx="4"/><text x="500" y="122" text-anchor="middle">old root</text>
+
+          <rect class="d-box hot" x="80" y="180" width="120" height="34" rx="4"/><text x="140" y="202" text-anchor="middle">new node</text>
+          <rect class="d-box" x="355" y="180" width="120" height="34" rx="4"/><text x="415" y="202" text-anchor="middle">old node</text>
+          <rect class="d-box" x="540" y="180" width="120" height="34" rx="4"/><text x="600" y="202" text-anchor="middle">unchanged</text>
+
+          <rect class="d-box hot" x="50" y="254" width="120" height="34" rx="4"/><text x="110" y="276" text-anchor="middle">new leaf</text>
+          <rect class="d-box" x="310" y="254" width="120" height="34" rx="4"/><text x="370" y="276" text-anchor="middle">old leaf</text>
+          <rect class="d-box" x="460" y="254" width="120" height="34" rx="4"/><text x="520" y="276" text-anchor="middle">unchanged</text>
+        </svg>
+      </div>
+      <p class="scroll-hint">Scroll the diagram sideways to see all of it.</p>
+    </figure>
+  </article>
+</section>
+
+<section id="tradeoffs" class="wrap block" aria-labelledby="tradeoffs-title">
+  <header class="block-head">
+    <h2 id="tradeoffs-title">Why a Bε-tree, and what it costs</h2>
+    <p>It sits between the two common designs: one ordered tree like a B+tree, with batched writes like an LSM-tree. It wins neither contest outright.</p>
+  </header>
+
+  <div class="table-scroll" tabindex="0" role="group" aria-label="Comparison of index structures, scrollable">
+    <table class="tradeoffs">
+      <thead>
+        <tr><td></td><th scope="col">B+tree</th><th scope="col">LSM-tree</th><th scope="col" class="mine">Bε-tree <span>used here</span></th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">A new write goes</th><td>into its leaf page</td><td>into a memory table, later flushed to sorted files</td><td class="mine">into a buffer near the root, then down in batches</td></tr>
+        <tr><th scope="row">Random write, I/Os</th><td><code>O(log_B N)</code></td><td><code>O((T/B) · log_T(N/M))</code> amortised, leveled</td><td class="mine"><code>O(log_B N / (ε·B^(1−ε)))</code> amortised</td></tr>
+        <tr><th scope="row">Point read</th><td><strong>Best:</strong> one short path</td><td>may check several files; Bloom filters skip most</td><td class="mine">one path, <code>O(log_B N / ε)</code>: taller than a wide B+tree</td></tr>
+        <tr><th scope="row">Range scan</th><td><strong>Best:</strong> leaves already hold everything in order</td><td>merges several sorted runs</td><td class="mine">one subtree, merged with buffered messages</td></tr>
+        <tr><th scope="row">Upkeep</th><td>page flushing and checkpoints</td><td>continuous compaction</td><td class="mine">flushes done by writers; here, also checkpoints</td></tr>
+        <tr><th scope="row">The price</th><td>a small change can rewrite a whole page</td><td>compaction rewrites data again and again; tuning trades reads, writes and space</td><td class="mine">lower fanout, reads check buffers, messages are rewritten on the way down</td></tr>
+        <tr><th scope="row">Suits</th><td>read-heavy workloads</td><td>sustained heavy writes</td><td class="mine">write batching while keeping a single ordered tree</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">Textbook properties of the data structures, not measurements of any engine. <code>N</code> keys, <code>B</code> items per block, <code>M</code> memory, <code>T</code> LSM level size ratio, <code>ε</code> between 0 and 1. Background: Brodal and Fagerberg, “Lower bounds for external memory dictionaries” (2003); Bender et al., “An introduction to Bε-trees and write-optimization” (2015).</p>
+</section>
+
+<section id="features" class="wrap block" aria-labelledby="features-title">
+  <header class="block-head">
+    <h2 id="features-title">What is inside</h2>
+  </header>
+  <dl class="features">
+    <div><dt>Bε-tree index</dt><dd>Messages buffer in internal nodes and flush down in batches. Page size, fanout and buffer size are set when a database is created.</dd></div>
+    <div><dt>Copy-on-write pages</dt><dd>Changed nodes go to new pages. Two checksummed superblocks record which tree is current.</dd></div>
+    <div><dt>Group commit</dt><dd>A checksummed write-ahead log, where concurrent writers share disk syncs. <code class="nw">--sync no</code> trades power-loss safety for speed.</dd></div>
+    <div><dt>Free page reuse</dt><dd>Pages the tree no longer points to are used again before the file grows.</dd></div>
+    <div><dt>Second-chance cache</dt><dd>Recently used nodes stay in memory, 256 MiB by default. A node used again gets another turn before eviction.</dd></div>
+    <div><dt>Bloom filters</dt><dd>A small in-memory filter per leaf seen so far. After the leaf is evicted, a lookup for a key it lacks can skip the disk.</dd></div>
+    <div><dt>Range scans</dt><dd>Keys are ordered. <code>RANGE start end</code> returns pairs from <code>start</code> up to, not including, <code>end</code>.</dd></div>
+    <div><dt>Thread safe</dt><dd>Safe to call from many threads. Reads run in parallel; a write has the tree to itself, and waits for the disk outside the lock.</dd></div>
+    <div><dt>One dependency</dt><dd>zlib, for CRC32. The rest is the C++ standard library and POSIX.</dd></div>
+  </dl>
+
+  <div class="split">
+    <div id="commands">
+      <h3>Commands</h3>
+      <table class="commands">
+        <tbody>
+          <tr><th scope="row"><code>GET</code> <code>SET</code> <code>DEL</code> <code>EXISTS</code></th><td>Single keys; <code>DEL</code> and <code>EXISTS</code> take several</td></tr>
+          <tr><th scope="row"><code>MSET</code> <code>MGET</code></th><td>Many keys in one request</td></tr>
+          <tr><th scope="row"><code>RANGE start end [LIMIT n]</code></th><td>Ordered scan; <code>-</code> and <code>+</code> mean the ends; limit 1000 unless given, at most 10,000</td></tr>
+          <tr><th scope="row"><code>PING</code> <code>ECHO</code> <code>INFO</code></th><td>Health and statistics</td></tr>
+          <tr><th scope="row"><code>SAVE</code></th><td>Checkpoint now</td></tr>
+          <tr><th scope="row"><code>AUTH</code></th><td>Password, if the server has one</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div>
+      <h3>What it is not</h3>
+      <p>EpsilonDB does one job. Knowing the edges is part of the design.</p>
+      <ul class="not">
+        <li><strong>No transactions.</strong> <code>MSET</code> writes key by key; it is not atomic.</li>
+        <li><strong>No replication</strong> or clustering. One server, one data directory.</li>
+        <li><strong>No SQL</strong> and no secondary indexes.</li>
+        <li><strong>Not a Redis replacement.</strong> Strings only, no expiry, a small command set.</li>
+        <li><strong>One writer at a time.</strong> Reads run in parallel, writes to the tree do not.</li>
+        <li><strong>Small records.</strong> By default keys up to 256 bytes and values up to 4 KiB; larger pages allow values up to 16 KiB.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="tests">
+    <h3>What the tests exercise</h3>
+    <ul>
+      <li>The tree is compared against <code>std::map</code> over random puts and deletes, across page sizes, fanouts and reopens.</li>
+      <li>A writer process is killed with <code>SIGKILL</code>; every acknowledged write must still be there.</li>
+      <li>A torn log tail is cut off, and a torn superblock falls back to the previous checkpoint.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="benchmarks" class="wrap block" aria-labelledby="benchmarks-title">
+  <header class="block-head">
+    <h2 id="benchmarks-title">Benchmarks</h2>
+    <p>Every engine in a comparison is shown, including where EpsilonDB loses. Embedded and server results are separate and should not be compared with each other.</p>
+  </header>
+
+  <div class="bench" id="bench-embedded" data-section="embedded">
+    <h3>Embedded: EpsilonDB, SQLite, RocksDB</h3>
+    <p class="bench-sub">Each engine as a library inside the benchmark process, with no network.</p>
+    <p class="empty">Results not loaded.</p>
+  </div>
+
+  <div class="bench" id="bench-server" data-section="server">
+    <h3>Server: EpsilonDB, PostgreSQL, MySQL, MongoDB</h3>
+    <p class="bench-sub">Each engine as a running server, driven by a client over the network stack. The others do far more than a key-value store, which is part of what is being measured.</p>
+    <p class="empty">Results not loaded.</p>
+  </div>
+
+  <noscript><p class="note">The charts need JavaScript.</p></noscript>
+</section>
+
+<section id="links" class="wrap block" aria-labelledby="links-title">
+  <header class="block-head">
+    <h2 id="links-title">Read the code</h2>
+    <p>The interesting parts are short enough to read directly.</p>
+  </header>
+  <ul class="links">
+    <li><a href="https://github.com/typicallhavok/epsilondb/blob/main/core/bepsilon.hpp"><code>core/bepsilon.hpp</code></a><span>the tree: buffering, flushing, splitting</span></li>
+    <li><a href="https://github.com/typicallhavok/epsilondb/blob/main/core/store.hpp"><code>core/store.hpp</code></a><span>pages, superblocks, cache, free space</span></li>
+    <li><a href="https://github.com/typicallhavok/epsilondb/blob/main/wal/wal.hpp"><code>wal/wal.hpp</code></a><span>the log and group commit</span></li>
+    <li><a href="https://github.com/typicallhavok/epsilondb/blob/main/server/server.hpp"><code>server/server.hpp</code></a><span>the Redis protocol server</span></li>
+    <li><a href="https://github.com/typicallhavok/epsilondb">GitHub repository</a><span>source and tests</span></li>
+    <li><a href="https://hub.docker.com/r/typicallhavok/epsilondb">Docker Hub</a><span><code>typicallhavok/epsilondb</code></span></li>
+  </ul>
+</section>
+
+</main>
+
+<footer class="wrap">
+  <p>EpsilonDB 1.0.0, MIT license. A student project, written from scratch in C++20.</p>
+</footer>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+# Only what the server is built from.
+**
+!CMakeLists.txt
+!main.cpp
+!codec
+!core
+!db
+!server
+!storage
+!utils
+!wal

@@ -1,0 +1,9 @@
+*
+!core
+!db
+!storage
+!wal
+!codec
+!utils
+!bench/embedded
+bench/embedded/out

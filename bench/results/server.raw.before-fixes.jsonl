@@ -1,0 +1,340 @@
+{"type":"run","date":"2026-12-28T19:12:02Z","epsilondb_commit":"1a634ed+uncommitted","epsilondb_sources":"1c81de1ae29b71ce", "docker":"29.7.2", "host":"Docker Desktop, kernel 6.6.87.2-microsoft-standard-WSL2, 8 CPUs, 8212672512 bytes, cgroup v2", "cpus":4,"memory":"2g","cache_mb":256,"records_small":1000000, "records_medium":200000,"key_bytes":16,"repeats":3,"duration":"10s", "warmup":"2s","batch":1000,"loaders":4,"load_order":"random","mysql_binlog":"off"}
+{"type":"settings","db":"epsilondb","image":"epsbench-server-epsilondb@sha256:b871b9b061cb28e152230f3725d1aac3b097e232a058560767fc51b8d3db0080", "env":"EPSILONDB_DIR=/data EPSILONDB_HOST=0.0.0.0 EPSILONDB_CACHE_MB=256 EPSILONDB_SYNC=yes","args":""}
+{"type":"settings","db":"postgres","image":"postgres@sha256:00bac32e99d4924150fa2a55aa5ae7ef0cea493b04f9484af55219ca20152a57", "env":"POSTGRES_PASSWORD=epsbench","args":"-c shared_buffers=256MB -c fsync=on -c synchronous_commit=on -c full_page_writes=on -c max_connections=200"}
+{"type":"settings","db":"mysql","image":"mysql@sha256:40cbe63f35f4ebcf8261d4bf3eceabce8a7d0043fef38b36315206a0c91a60ea", "env":"MYSQL_ROOT_PASSWORD=epsbench MYSQL_DATABASE=bench","args":"--innodb-buffer-pool-size=256M --innodb-flush-log-at-trx-commit=1 --innodb-doublewrite=ON --max-connections=200 --skip-log-bin"}
+{"type":"settings","db":"mongodb","image":"mongo@sha256:34be06c7f5c32c92e765027e9a06b6dd7765906e724a809e3e988155695bf236", "env":"","args":"--wiredTigerCacheSizeGB 0.25 --bind_ip_all"}
+{"type":"version","db":"epsilondb","size":"small","repeat":1,"version":"1.0.0"}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"load","concurrency":4,"ops":1000000,"seconds":10.470085777,"ops_per_sec":95510.2012818973,"p50_ms":34.296,"p99_ms":128.439}
+{"type":"disk","db":"epsilondb","size":"small","repeat":1,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":49152,"cgroup_wbytes_after":577970176, "device_wbytes_before":155030950912,"device_wbytes_after":155633570816, "dir_bytes_before":53248,"dir_bytes_after":353349632,"data_bytes":353345536}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"read","concurrency":1,"ops":120894,"seconds":10.000096638,"ops_per_sec":12089.283171585286,"p50_ms":0.075,"p99_ms":0.191}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"read","concurrency":16,"ops":311014,"seconds":10.000749758,"ops_per_sec":31099.06832247327,"p50_ms":0.321,"p99_ms":3.181}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"read","concurrency":64,"ops":314084,"seconds":10.003956653,"ops_per_sec":31395.977701064116,"p50_ms":1.387,"p99_ms":12.424}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"scan","concurrency":16,"ops":79373,"seconds":10.028246213,"ops_per_sec":7914.943282615633,"p50_ms":1.562,"p99_ms":11.629}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"mixed","concurrency":16,"ops":64261,"seconds":10.003782826,"ops_per_sec":6423.670037396711,"p50_ms":0.684,"p99_ms":8.469}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"mixed-read","concurrency":16,"ops":32338,"seconds":10.003782826,"ops_per_sec":3232.5771723025605,"p50_ms":0.155,"p99_ms":0.631}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"mixed-write","concurrency":16,"ops":31923,"seconds":10.003782826,"ops_per_sec":3191.0928650941505,"p50_ms":4.4,"p99_ms":9.835}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"write","concurrency":1,"ops":4110,"seconds":10.00075935,"ops_per_sec":410.96879308469715,"p50_ms":2.245,"p99_ms":5.353}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"write","concurrency":16,"ops":34295,"seconds":10.00382388,"ops_per_sec":3428.1891016258073,"p50_ms":4.322,"p99_ms":8.372}
+{"type":"measure","db":"epsilondb","size":"small","repeat":1,"workload":"write","concurrency":64,"ops":91233,"seconds":10.004619103,"ops_per_sec":9119.087799418845,"p50_ms":6.638,"p99_ms":13.609}
+{"type":"memory","db":"epsilondb","size":"small","repeat":1,"cgroup_peak_bytes":678359040}
+{"type":"version","db":"postgres","size":"small","repeat":1,"version":"17.12 (Debian 17.12-1.pgdg13+1)"}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"load","concurrency":4,"ops":1000000,"seconds":3.19965963,"ops_per_sec":312533.242793703,"p50_ms":10.226,"p99_ms":46.439}
+{"type":"disk","db":"postgres","size":"small","repeat":1,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":51437568,"cgroup_wbytes_after":1024970752, "device_wbytes_before":156119708672,"device_wbytes_after":157100725248, "dir_bytes_before":40591360,"dir_bytes_after":527138816,"data_bytes":201342976}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"read","concurrency":1,"ops":77184,"seconds":10.000051826,"ops_per_sec":7718.35999882747,"p50_ms":0.119,"p99_ms":0.314}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"read","concurrency":16,"ops":537089,"seconds":10.000343403,"ops_per_sec":53707.0556835957,"p50_ms":0.209,"p99_ms":1.878}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"read","concurrency":64,"ops":396279,"seconds":10.002859729,"ops_per_sec":39616.570734379035,"p50_ms":0.598,"p99_ms":16.975}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"scan","concurrency":16,"ops":88080,"seconds":10.001515157,"ops_per_sec":8806.665651889089,"p50_ms":1.142,"p99_ms":12.903}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"mixed","concurrency":16,"ops":89901,"seconds":10.001841367,"ops_per_sec":8988.444897418456,"p50_ms":1.537,"p99_ms":8.522}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"mixed-read","concurrency":16,"ops":45045,"seconds":10.001841367,"ops_per_sec":4503.670708937769,"p50_ms":0.219,"p99_ms":2.03}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"mixed-write","concurrency":16,"ops":44856,"seconds":10.001841367,"ops_per_sec":4484.774188480687,"p50_ms":2.73,"p99_ms":11.736}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"write","concurrency":1,"ops":9485,"seconds":10.000605733,"ops_per_sec":948.442549704904,"p50_ms":0.965,"p99_ms":2.236}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"write","concurrency":16,"ops":71579,"seconds":10.001651329,"ops_per_sec":7156.7181903707415,"p50_ms":2.002,"p99_ms":5.637}
+{"type":"measure","db":"postgres","size":"small","repeat":1,"workload":"write","concurrency":64,"ops":199469,"seconds":10.002415471,"ops_per_sec":19942.083047671873,"p50_ms":2.849,"p99_ms":8.235}
+{"type":"memory","db":"postgres","size":"small","repeat":1,"cgroup_peak_bytes":983371776}
+{"type":"version","db":"mysql","size":"small","repeat":1,"version":"8.4.13"}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"load","concurrency":4,"ops":1000000,"seconds":6.48067433,"ops_per_sec":154304.93017846183,"p50_ms":17.864,"p99_ms":155.446}
+{"type":"disk","db":"mysql","size":"small","repeat":1,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":274165760,"cgroup_wbytes_after":2167021568, "device_wbytes_before":158194750464,"device_wbytes_after":160106165248, "dir_bytes_before":215728128,"dir_bytes_after":467275776,"data_bytes":251662336}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"read","concurrency":1,"ops":92844,"seconds":10.000123987,"ops_per_sec":9284.284886936972,"p50_ms":0.089,"p99_ms":0.272}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"read","concurrency":16,"ops":666034,"seconds":10.000148794,"ops_per_sec":66602.40899611558,"p50_ms":0.204,"p99_ms":0.794}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"read","concurrency":64,"ops":499725,"seconds":10.001309268,"ops_per_sec":49965.95811699481,"p50_ms":0.601,"p99_ms":13.194}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"scan","concurrency":16,"ops":211862,"seconds":10.000507224,"ops_per_sec":21185.125439593405,"p50_ms":0.594,"p99_ms":3.165}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"mixed","concurrency":16,"ops":142340,"seconds":10.001236113,"ops_per_sec":14232.240734220932,"p50_ms":1.144,"p99_ms":5.472}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"mixed-read","concurrency":16,"ops":71154,"seconds":10.001236113,"ops_per_sec":7114.520564864101,"p50_ms":0.177,"p99_ms":0.572}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"mixed-write","concurrency":16,"ops":71186,"seconds":10.001236113,"ops_per_sec":7117.72016935683,"p50_ms":1.759,"p99_ms":7.357}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"write","concurrency":1,"ops":6289,"seconds":10.00080367,"ops_per_sec":628.8494612553473,"p50_ms":1.604,"p99_ms":4.303}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"write","concurrency":16,"ops":75889,"seconds":10.003629256,"ops_per_sec":7586.146793123417,"p50_ms":1.803,"p99_ms":7.401}
+{"type":"measure","db":"mysql","size":"small","repeat":1,"workload":"write","concurrency":64,"ops":186101,"seconds":10.00270219,"ops_per_sec":18605.072555899016,"p50_ms":2.678,"p99_ms":14.149}
+{"type":"memory","db":"mysql","size":"small","repeat":1,"cgroup_peak_bytes":939556864}
+{"type":"version","db":"mongodb","size":"small","repeat":1,"version":"8.3.18"}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"load","concurrency":4,"ops":1000000,"seconds":4.805631479,"ops_per_sec":208089.19792744683,"p50_ms":16.986,"p99_ms":43.503}
+{"type":"disk","db":"mongodb","size":"small","repeat":1,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":462848,"cgroup_wbytes_after":275656704, "device_wbytes_before":164978328576,"device_wbytes_after":165271118848, "dir_bytes_before":210063360,"dir_bytes_after":348938240,"data_bytes":138792960}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"read","concurrency":1,"ops":65863,"seconds":10.000008751,"ops_per_sec":6586.294236333914,"p50_ms":0.138,"p99_ms":0.315}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"read","concurrency":16,"ops":414842,"seconds":10.00051807,"ops_per_sec":41482.05093938698,"p50_ms":0.266,"p99_ms":1.874}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"read","concurrency":64,"ops":395920,"seconds":10.00104575,"ops_per_sec":39587.860099530095,"p50_ms":0.674,"p99_ms":11.824}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"scan","concurrency":16,"ops":27297,"seconds":10.002196346,"ops_per_sec":2729.100595082439,"p50_ms":5.221,"p99_ms":16.488}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"mixed","concurrency":16,"ops":84397,"seconds":10.002470276,"ops_per_sec":8437.615676049823,"p50_ms":1.418,"p99_ms":6.413}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"mixed-read","concurrency":16,"ops":42307,"seconds":10.002470276,"ops_per_sec":4229.655158437384,"p50_ms":0.262,"p99_ms":1.021}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"mixed-write","concurrency":16,"ops":42090,"seconds":10.002470276,"ops_per_sec":4207.96051761244,"p50_ms":3.39,"p99_ms":7.431}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"write","concurrency":1,"ops":7625,"seconds":10.000868486,"ops_per_sec":762.4337836932935,"p50_ms":1.151,"p99_ms":2.769}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"write","concurrency":16,"ops":45438,"seconds":10.003083094,"ops_per_sec":4542.399535524642,"p50_ms":3.394,"p99_ms":7.008}
+{"type":"measure","db":"mongodb","size":"small","repeat":1,"workload":"write","concurrency":64,"ops":94040,"seconds":10.004051348,"ops_per_sec":9400.191655233795,"p50_ms":6.285,"p99_ms":15.646}
+{"type":"memory","db":"mongodb","size":"small","repeat":1,"cgroup_peak_bytes":933216256}
+{"type":"version","db":"epsilondb","size":"medium","repeat":1,"version":"1.0.0"}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"load","concurrency":4,"ops":200000,"seconds":4.773596532,"ops_per_sec":41897.131158716875,"p50_ms":63.88,"p99_ms":869.538}
+{"type":"disk","db":"epsilondb","size":"medium","repeat":1,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":49152,"cgroup_wbytes_after":949059584, "device_wbytes_before":165888713728,"device_wbytes_after":166847480832, "dir_bytes_before":53248,"dir_bytes_after":563445760,"data_bytes":563441664}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"read","concurrency":1,"ops":119818,"seconds":10.00004622,"ops_per_sec":11981.744620376365,"p50_ms":0.075,"p99_ms":0.175}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"read","concurrency":16,"ops":552210,"seconds":10.000175062,"ops_per_sec":55220.033307052916,"p50_ms":0.215,"p99_ms":1.136}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"read","concurrency":64,"ops":505615,"seconds":10.001877758,"ops_per_sec":50552.00755633951,"p50_ms":1.063,"p99_ms":6.906}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"scan","concurrency":16,"ops":79853,"seconds":10.001991536,"ops_per_sec":7983.710015409075,"p50_ms":1.939,"p99_ms":6.233}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"mixed","concurrency":16,"ops":74147,"seconds":10.003546261,"ops_per_sec":7412.071485996,"p50_ms":0.609,"p99_ms":5.729}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"mixed-read","concurrency":16,"ops":37272,"seconds":10.003546261,"ops_per_sec":3725.8787061653593,"p50_ms":0.142,"p99_ms":0.554}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"mixed-write","concurrency":16,"ops":36875,"seconds":10.003546261,"ops_per_sec":3686.1927798306406,"p50_ms":4.087,"p99_ms":7.6}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"write","concurrency":1,"ops":5189,"seconds":10.001180843,"ops_per_sec":518.8387332913663,"p50_ms":1.869,"p99_ms":3.181}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"write","concurrency":16,"ops":33249,"seconds":10.003911576,"ops_per_sec":3323.5999486207375,"p50_ms":4.358,"p99_ms":8.175}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":1,"workload":"write","concurrency":64,"ops":82583,"seconds":10.005907883,"ops_per_sec":8253.423973681409,"p50_ms":6.319,"p99_ms":16.901}
+{"type":"memory","db":"epsilondb","size":"medium","repeat":1,"cgroup_peak_bytes":1644249088}
+{"type":"version","db":"postgres","size":"medium","repeat":1,"version":"17.12 (Debian 17.12-1.pgdg13+1)"}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"load","concurrency":4,"ops":200000,"seconds":1.8013584150000002,"ops_per_sec":111027.32156720737,"p50_ms":30.959,"p99_ms":75.29}
+{"type":"disk","db":"postgres","size":"medium","repeat":1,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":48619520,"cgroup_wbytes_after":1015091200, "device_wbytes_before":168530957312,"device_wbytes_after":169504551936, "dir_bytes_before":40591360,"dir_bytes_after":519659520,"data_bytes":244195328}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"read","concurrency":1,"ops":89985,"seconds":10.00008456,"ops_per_sec":8998.423909327423,"p50_ms":0.1,"p99_ms":0.206}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"read","concurrency":16,"ops":749358,"seconds":10.00020681,"ops_per_sec":74934.25028476986,"p50_ms":0.185,"p99_ms":0.716}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"read","concurrency":64,"ops":667754,"seconds":10.001034959,"ops_per_sec":66768.48973506322,"p50_ms":0.603,"p99_ms":11.267}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"scan","concurrency":16,"ops":85342,"seconds":10.001808539,"ops_per_sec":8532.656835733895,"p50_ms":1.589,"p99_ms":6.151}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"mixed","concurrency":16,"ops":150597,"seconds":10.004715903,"ops_per_sec":15052.601339218658,"p50_ms":0.691,"p99_ms":3.334}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"mixed-read","concurrency":16,"ops":75418,"seconds":10.004715903,"ops_per_sec":7538.24503676164,"p50_ms":0.163,"p99_ms":0.41}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"mixed-write","concurrency":16,"ops":75179,"seconds":10.004715903,"ops_per_sec":7514.356302457018,"p50_ms":1.828,"p99_ms":5.262}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"write","concurrency":1,"ops":10384,"seconds":10.003721509,"ops_per_sec":1038.0137022664892,"p50_ms":0.913,"p99_ms":1.674}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"write","concurrency":16,"ops":76878,"seconds":10.001377036,"ops_per_sec":7686.741508022076,"p50_ms":1.922,"p99_ms":5.453}
+{"type":"measure","db":"postgres","size":"medium","repeat":1,"workload":"write","concurrency":64,"ops":185266,"seconds":10.002826305,"ops_per_sec":18521.36529726535,"p50_ms":2.949,"p99_ms":15.876}
+{"type":"memory","db":"postgres","size":"medium","repeat":1,"cgroup_peak_bytes":1777766400}
+{"type":"version","db":"mysql","size":"medium","repeat":1,"version":"8.4.13"}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"load","concurrency":4,"ops":200000,"seconds":6.104064756,"ops_per_sec":32765.052140610027,"p50_ms":95.563,"p99_ms":327.682}
+{"type":"disk","db":"mysql","size":"medium","repeat":1,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":289255424,"cgroup_wbytes_after":2763546624, "device_wbytes_before":172533404672,"device_wbytes_after":175027102720, "dir_bytes_before":215728128,"dir_bytes_after":609882112,"data_bytes":394268672}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"read","concurrency":1,"ops":65830,"seconds":10.000008238,"ops_per_sec":6582.994576929068,"p50_ms":0.101,"p99_ms":0.527}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"read","concurrency":16,"ops":457729,"seconds":10.000451132,"ops_per_sec":45770.83513116056,"p50_ms":0.276,"p99_ms":1.276}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"read","concurrency":64,"ops":425507,"seconds":10.001222379,"ops_per_sec":42545.49932750776,"p50_ms":0.836,"p99_ms":17.745}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"scan","concurrency":16,"ops":62967,"seconds":10.002152673,"ops_per_sec":6295.344818118435,"p50_ms":2.253,"p99_ms":7.635}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"mixed","concurrency":16,"ops":101706,"seconds":10.012053994,"ops_per_sec":10158.355124827545,"p50_ms":1.348,"p99_ms":11.323}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"mixed-read","concurrency":16,"ops":51025,"seconds":10.012053994,"ops_per_sec":5096.356854505393,"p50_ms":0.224,"p99_ms":2.33}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"mixed-write","concurrency":16,"ops":50681,"seconds":10.012053994,"ops_per_sec":5061.998270322152,"p50_ms":2.034,"p99_ms":13.219}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"write","concurrency":1,"ops":5048,"seconds":10.001070342,"ops_per_sec":504.74597491837136,"p50_ms":1.804,"p99_ms":5.816}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"write","concurrency":16,"ops":54499,"seconds":10.00719398,"ops_per_sec":5445.982171317918,"p50_ms":2.056,"p99_ms":13.929}
+{"type":"measure","db":"mysql","size":"medium","repeat":1,"workload":"write","concurrency":64,"ops":48614,"seconds":10.003171709,"ops_per_sec":4859.858594275781,"p50_ms":6.494,"p99_ms":62.677}
+{"type":"memory","db":"mysql","size":"medium","repeat":1,"cgroup_peak_bytes":934334464}
+{"type":"version","db":"mongodb","size":"medium","repeat":1,"version":"8.3.18"}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"load","concurrency":4,"ops":200000,"seconds":2.170696262,"ops_per_sec":92136.33593109307,"p50_ms":42.296,"p99_ms":64.556}
+{"type":"disk","db":"mongodb","size":"medium","repeat":1,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":466944,"cgroup_wbytes_after":436588544, "device_wbytes_before":180213683200,"device_wbytes_after":180657673216, "dir_bytes_before":210063360,"dir_bytes_after":428363776,"data_bytes":218218496}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"read","concurrency":1,"ops":54727,"seconds":10.000053991,"ops_per_sec":5472.67045250496,"p50_ms":0.166,"p99_ms":0.438}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"read","concurrency":16,"ops":354135,"seconds":10.000404641,"ops_per_sec":35412.06708257637,"p50_ms":0.306,"p99_ms":2.274}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"read","concurrency":64,"ops":377803,"seconds":10.000719383,"ops_per_sec":37777.582344947994,"p50_ms":0.697,"p99_ms":11.244}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"scan","concurrency":16,"ops":26355,"seconds":10.003214973,"ops_per_sec":2634.6529661849345,"p50_ms":5.27,"p99_ms":18.609}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"mixed","concurrency":16,"ops":61328,"seconds":10.003301005,"ops_per_sec":6130.776227701847,"p50_ms":1.18,"p99_ms":8.157}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"mixed-read","concurrency":16,"ops":30790,"seconds":10.003301005,"ops_per_sec":3077.9839559571465,"p50_ms":0.269,"p99_ms":0.895}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"mixed-write","concurrency":16,"ops":30538,"seconds":10.003301005,"ops_per_sec":3052.792271744701,"p50_ms":4.775,"p99_ms":9.023}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"write","concurrency":1,"ops":6340,"seconds":10.000219254,"ops_per_sec":633.9860996011719,"p50_ms":1.265,"p99_ms":3.477}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"write","concurrency":16,"ops":31672,"seconds":10.004389149,"ops_per_sec":3165.8104786103618,"p50_ms":4.776,"p99_ms":8.753}
+{"type":"measure","db":"mongodb","size":"medium","repeat":1,"workload":"write","concurrency":64,"ops":89429,"seconds":10.007967124,"ops_per_sec":8935.780752670666,"p50_ms":6.549,"p99_ms":13.269}
+{"type":"memory","db":"mongodb","size":"medium","repeat":1,"cgroup_peak_bytes":1178058752}
+{"type":"version","db":"epsilondb","size":"small","repeat":2,"version":"1.0.0"}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"load","concurrency":4,"ops":1000000,"seconds":9.568448255,"ops_per_sec":104510.15392986519,"p50_ms":34.31,"p99_ms":72.662}
+{"type":"disk","db":"epsilondb","size":"small","repeat":2,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":49152,"cgroup_wbytes_after":577875968, "device_wbytes_before":181883892736,"device_wbytes_after":182486959104, "dir_bytes_before":53248,"dir_bytes_after":351662080,"data_bytes":351657984}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"read","concurrency":1,"ops":128210,"seconds":10.000024913,"ops_per_sec":12820.968059122273,"p50_ms":0.074,"p99_ms":0.154}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"read","concurrency":16,"ops":536115,"seconds":10.000472543,"ops_per_sec":53608.966745802696,"p50_ms":0.227,"p99_ms":1.228}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"read","concurrency":64,"ops":502612,"seconds":10.002091472,"ops_per_sec":50250.69020884475,"p50_ms":1.171,"p99_ms":6.518}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"scan","concurrency":16,"ops":120234,"seconds":10.001232768,"ops_per_sec":12021.917976422004,"p50_ms":1.229,"p99_ms":4.689}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"mixed","concurrency":16,"ops":74914,"seconds":10.005012118,"ops_per_sec":7487.647102917782,"p50_ms":2.299,"p99_ms":5.857}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"mixed-read","concurrency":16,"ops":37453,"seconds":10.005012118,"ops_per_sec":3743.423751843176,"p50_ms":0.138,"p99_ms":0.483}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"mixed-write","concurrency":16,"ops":37461,"seconds":10.005012118,"ops_per_sec":3744.223351074606,"p50_ms":3.974,"p99_ms":7.549}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"write","concurrency":1,"ops":5116,"seconds":10.000089027,"ops_per_sec":511.5954454192281,"p50_ms":1.868,"p99_ms":2.953}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"write","concurrency":16,"ops":37506,"seconds":10.003338453,"ops_per_sec":3749.3482976927526,"p50_ms":4.131,"p99_ms":7.611}
+{"type":"measure","db":"epsilondb","size":"small","repeat":2,"workload":"write","concurrency":64,"ops":108016,"seconds":10.003852697,"ops_per_sec":10797.440073502115,"p50_ms":5.621,"p99_ms":9.688}
+{"type":"memory","db":"epsilondb","size":"small","repeat":2,"cgroup_peak_bytes":681766912}
+{"type":"version","db":"postgres","size":"small","repeat":2,"version":"17.12 (Debian 17.12-1.pgdg13+1)"}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"load","concurrency":4,"ops":1000000,"seconds":2.809823504,"ops_per_sec":355894.2398255346,"p50_ms":9.23,"p99_ms":37.277}
+{"type":"disk","db":"postgres","size":"small","repeat":2,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":48431104,"cgroup_wbytes_after":1022513152, "device_wbytes_before":183037285376,"device_wbytes_after":184018875392, "dir_bytes_before":40591360,"dir_bytes_after":527261696,"data_bytes":201465856}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"read","concurrency":1,"ops":89126,"seconds":10.000035675,"ops_per_sec":8912.568204412932,"p50_ms":0.101,"p99_ms":0.207}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"read","concurrency":16,"ops":770448,"seconds":10.000138072,"ops_per_sec":77043.73624172495,"p50_ms":0.182,"p99_ms":0.659}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"read","concurrency":64,"ops":722646,"seconds":10.014952055,"ops_per_sec":72156.71088901683,"p50_ms":0.565,"p99_ms":7.058}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"scan","concurrency":16,"ops":142097,"seconds":10.000893723,"ops_per_sec":14208.430159917218,"p50_ms":0.806,"p99_ms":12.661}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"mixed","concurrency":16,"ops":157796,"seconds":10.002819952,"ops_per_sec":15775.15148300252,"p50_ms":0.517,"p99_ms":3.033}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"mixed-read","concurrency":16,"ops":79298,"seconds":10.002819952,"ops_per_sec":7927.564464873216,"p50_ms":0.164,"p99_ms":0.428}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"mixed-write","concurrency":16,"ops":78498,"seconds":10.002819952,"ops_per_sec":7847.587018129306,"p50_ms":1.753,"p99_ms":3.893}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"write","concurrency":1,"ops":10308,"seconds":10.000657717,"ops_per_sec":1030.7322069905015,"p50_ms":0.918,"p99_ms":1.657}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"write","concurrency":16,"ops":81193,"seconds":10.001022061,"ops_per_sec":8118.4702428185155,"p50_ms":1.879,"p99_ms":3.712}
+{"type":"measure","db":"postgres","size":"small","repeat":2,"workload":"write","concurrency":64,"ops":228643,"seconds":10.001745023,"ops_per_sec":22860.31082318264,"p50_ms":2.579,"p99_ms":6.482}
+{"type":"memory","db":"postgres","size":"small","repeat":2,"cgroup_peak_bytes":978481152}
+{"type":"version","db":"mysql","size":"small","repeat":2,"version":"8.4.13"}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"load","concurrency":4,"ops":1000000,"seconds":5.620771664,"ops_per_sec":177911.51460658232,"p50_ms":14.747,"p99_ms":148.466}
+{"type":"disk","db":"mysql","size":"small","repeat":2,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":285941760,"cgroup_wbytes_after":2077724672, "device_wbytes_before":185255609344,"device_wbytes_after":187067548672, "dir_bytes_before":215728128,"dir_bytes_after":467275776,"data_bytes":251662336}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"read","concurrency":1,"ops":97443,"seconds":10.000137521,"ops_per_sec":9744.16599725479,"p50_ms":0.086,"p99_ms":0.216}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"read","concurrency":16,"ops":662059,"seconds":10.000172576,"ops_per_sec":66204.75746477758,"p50_ms":0.204,"p99_ms":0.817}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"read","concurrency":64,"ops":692922,"seconds":10.000717938,"ops_per_sec":69287.22560678223,"p50_ms":0.597,"p99_ms":7.8}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"scan","concurrency":16,"ops":218583,"seconds":10.000444468,"ops_per_sec":21857.328511691107,"p50_ms":0.581,"p99_ms":3.067}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"mixed","concurrency":16,"ops":139376,"seconds":10.001996189,"ops_per_sec":13934.818346889895,"p50_ms":0.918,"p99_ms":5.834}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"mixed-read","concurrency":16,"ops":70014,"seconds":10.001996189,"ops_per_sec":7000.002667167583,"p50_ms":0.179,"p99_ms":0.655}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"mixed-write","concurrency":16,"ops":69362,"seconds":10.001996189,"ops_per_sec":6934.815679722311,"p50_ms":1.759,"p99_ms":7.719}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"write","concurrency":1,"ops":7751,"seconds":10.001055716,"ops_per_sec":775.0181800906987,"p50_ms":1.062,"p99_ms":3.754}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"write","concurrency":16,"ops":74676,"seconds":10.001458512,"ops_per_sec":7466.511000410777,"p50_ms":1.78,"p99_ms":7.805}
+{"type":"measure","db":"mysql","size":"small","repeat":2,"workload":"write","concurrency":64,"ops":190331,"seconds":10.002148419,"ops_per_sec":19029.011770956007,"p50_ms":2.601,"p99_ms":14.212}
+{"type":"memory","db":"mysql","size":"small","repeat":2,"cgroup_peak_bytes":868356096}
+{"type":"version","db":"mongodb","size":"small","repeat":2,"version":"8.3.18"}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"load","concurrency":4,"ops":1000000,"seconds":4.5125486299999995,"ops_per_sec":221604.2600298803,"p50_ms":15.239,"p99_ms":43.286}
+{"type":"disk","db":"mongodb","size":"small","repeat":2,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":466944,"cgroup_wbytes_after":276877312, "device_wbytes_before":192632853504,"device_wbytes_after":192926712832, "dir_bytes_before":210063360,"dir_bytes_after":349990912,"data_bytes":139845632}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"read","concurrency":1,"ops":66167,"seconds":10.000079629,"ops_per_sec":6616.6473122991165,"p50_ms":0.136,"p99_ms":0.35}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"read","concurrency":16,"ops":387804,"seconds":10.000666342,"ops_per_sec":38777.816071248344,"p50_ms":0.281,"p99_ms":2.052}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"read","concurrency":64,"ops":331568,"seconds":10.001388748,"ops_per_sec":33152.195995411574,"p50_ms":0.788,"p99_ms":13.802}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"scan","concurrency":16,"ops":23193,"seconds":10.004541746,"ops_per_sec":2318.24711104564,"p50_ms":6.008,"p99_ms":21.122}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"mixed","concurrency":16,"ops":75589,"seconds":10.002691938,"ops_per_sec":7556.865738595738,"p50_ms":1.757,"p99_ms":6.991}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"mixed-read","concurrency":16,"ops":37815,"seconds":10.002691938,"ops_per_sec":3780.4823175990928,"p50_ms":0.29,"p99_ms":1.322}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"mixed-write","concurrency":16,"ops":37774,"seconds":10.002691938,"ops_per_sec":3776.383420996645,"p50_ms":3.66,"p99_ms":8.127}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"write","concurrency":1,"ops":7150,"seconds":10.000768868,"ops_per_sec":714.9450301644548,"p50_ms":1.261,"p99_ms":2.928}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"write","concurrency":16,"ops":41298,"seconds":10.002640473,"ops_per_sec":4128.709825318141,"p50_ms":3.65,"p99_ms":7.762}
+{"type":"measure","db":"mongodb","size":"small","repeat":2,"workload":"write","concurrency":64,"ops":82957,"seconds":10.006774548,"ops_per_sec":8290.08384290822,"p50_ms":7.021,"p99_ms":18.015}
+{"type":"memory","db":"mongodb","size":"small","repeat":2,"cgroup_peak_bytes":816730112}
+{"type":"version","db":"epsilondb","size":"medium","repeat":2,"version":"1.0.0"}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"load","concurrency":4,"ops":200000,"seconds":4.832570702,"ops_per_sec":41385.84044248506,"p50_ms":68.311,"p99_ms":710.939}
+{"type":"disk","db":"epsilondb","size":"medium","repeat":2,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":49152,"cgroup_wbytes_after":947806208, "device_wbytes_before":193499829248,"device_wbytes_after":194457322496, "dir_bytes_before":53248,"dir_bytes_after":562688000,"data_bytes":562683904}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"read","concurrency":1,"ops":114724,"seconds":10.0000657,"ops_per_sec":11472.324626827201,"p50_ms":0.076,"p99_ms":0.2}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"read","concurrency":16,"ops":491319,"seconds":10.000307424,"ops_per_sec":49130.38961391033,"p50_ms":0.238,"p99_ms":1.348}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"read","concurrency":64,"ops":470569,"seconds":10.002434812,"ops_per_sec":47045.44531851931,"p50_ms":1.139,"p99_ms":7.007}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"scan","concurrency":16,"ops":74535,"seconds":10.002207421,"ops_per_sec":7451.855061864749,"p50_ms":2.045,"p99_ms":6.788}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"mixed","concurrency":16,"ops":68018,"seconds":10.002976469,"ops_per_sec":6799.776067732745,"p50_ms":0.946,"p99_ms":6.515}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"mixed-read","concurrency":16,"ops":34035,"seconds":10.002976469,"ops_per_sec":3402.4872602147075,"p50_ms":0.152,"p99_ms":0.616}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"mixed-write","concurrency":16,"ops":33983,"seconds":10.002976469,"ops_per_sec":3397.2888075180376,"p50_ms":4.365,"p99_ms":8.147}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"write","concurrency":1,"ops":4905,"seconds":10.001275275,"ops_per_sec":490.4374557373635,"p50_ms":1.952,"p99_ms":3.139}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"write","concurrency":16,"ops":31052,"seconds":10.007471788,"ops_per_sec":3102.881592655058,"p50_ms":4.651,"p99_ms":8.627}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":2,"workload":"write","concurrency":64,"ops":82494,"seconds":10.167749332,"ops_per_sec":8113.299935549591,"p50_ms":6.717,"p99_ms":13.088}
+{"type":"memory","db":"epsilondb","size":"medium","repeat":2,"cgroup_peak_bytes":1659936768}
+{"type":"version","db":"postgres","size":"medium","repeat":2,"version":"17.12 (Debian 17.12-1.pgdg13+1)"}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"load","concurrency":4,"ops":200000,"seconds":1.968026483,"ops_per_sec":101624.64871668091,"p50_ms":32.058,"p99_ms":93.504}
+{"type":"disk","db":"postgres","size":"medium","repeat":2,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":48513024,"cgroup_wbytes_after":1015418880, "device_wbytes_before":196129289216,"device_wbytes_after":197103252480, "dir_bytes_before":40591360,"dir_bytes_after":519790592,"data_bytes":244326400}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"read","concurrency":1,"ops":80316,"seconds":10.000045697,"ops_per_sec":8031.563298165197,"p50_ms":0.116,"p99_ms":0.264}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"read","concurrency":16,"ops":688257,"seconds":10.000178518,"ops_per_sec":68824.47135930219,"p50_ms":0.196,"p99_ms":0.841}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"read","concurrency":64,"ops":580390,"seconds":10.000606055,"ops_per_sec":58035.48273055137,"p50_ms":0.624,"p99_ms":14.741}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"scan","concurrency":16,"ops":77605,"seconds":10.000927248,"ops_per_sec":7759.780475907328,"p50_ms":1.733,"p99_ms":6.746}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"mixed","concurrency":16,"ops":137678,"seconds":10.001059839,"ops_per_sec":13766.340989493205,"p50_ms":1.237,"p99_ms":3.777}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"mixed-read","concurrency":16,"ops":68716,"seconds":10.001059839,"ops_per_sec":6870.871798210425,"p50_ms":0.178,"p99_ms":0.531}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"mixed-write","concurrency":16,"ops":68962,"seconds":10.001059839,"ops_per_sec":6895.469191282778,"p50_ms":1.962,"p99_ms":5.436}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"write","concurrency":1,"ops":9460,"seconds":10.000959591,"ops_per_sec":945.909231401473,"p50_ms":0.98,"p99_ms":1.971}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"write","concurrency":16,"ops":72698,"seconds":10.001015546,"ops_per_sec":7269.061793337202,"p50_ms":2.019,"p99_ms":5.564}
+{"type":"measure","db":"postgres","size":"medium","repeat":2,"workload":"write","concurrency":64,"ops":163910,"seconds":10.003238752,"ops_per_sec":16385.693080376455,"p50_ms":3.364,"p99_ms":23.034}
+{"type":"memory","db":"postgres","size":"medium","repeat":2,"cgroup_peak_bytes":1725796352}
+{"type":"version","db":"mysql","size":"medium","repeat":2,"version":"8.4.13"}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"load","concurrency":4,"ops":200000,"seconds":6.900436581,"ops_per_sec":28983.67337375287,"p50_ms":68.436,"p99_ms":1022.113}
+{"type":"disk","db":"mysql","size":"medium","repeat":2,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":290983936,"cgroup_wbytes_after":3191066624, "device_wbytes_before":199966774272,"device_wbytes_after":202885374976, "dir_bytes_before":215728128,"dir_bytes_after":609882112,"data_bytes":394268672}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"read","concurrency":1,"ops":59692,"seconds":10.000264476,"ops_per_sec":5969.042133161279,"p50_ms":0.113,"p99_ms":0.617}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"read","concurrency":16,"ops":403192,"seconds":10.000616388,"ops_per_sec":40316.71492607202,"p50_ms":0.301,"p99_ms":1.657}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"read","concurrency":64,"ops":408039,"seconds":10.001243347,"ops_per_sec":40798.82729004854,"p50_ms":0.859,"p99_ms":17.067}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"scan","concurrency":16,"ops":60847,"seconds":10.002884471,"ops_per_sec":6082.9453920422075,"p50_ms":2.292,"p99_ms":8.479}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"mixed","concurrency":16,"ops":102075,"seconds":10.005038843,"ops_per_sec":10202.359191380503,"p50_ms":1.377,"p99_ms":10.429}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"mixed-read","concurrency":16,"ops":50946,"seconds":10.005038843,"ops_per_sec":5092.034203909588,"p50_ms":0.221,"p99_ms":2.38}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"mixed-write","concurrency":16,"ops":51129,"seconds":10.005038843,"ops_per_sec":5110.324987470916,"p50_ms":2.034,"p99_ms":12.618}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"write","concurrency":1,"ops":5082,"seconds":10.001332153,"ops_per_sec":508.1323090020166,"p50_ms":1.817,"p99_ms":6.157}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"write","concurrency":16,"ops":50042,"seconds":10.003401808,"ops_per_sec":5002.498246144628,"p50_ms":2.073,"p99_ms":22.458}
+{"type":"measure","db":"mysql","size":"medium","repeat":2,"workload":"write","concurrency":64,"ops":56047,"seconds":10.052295372,"ops_per_sec":5575.542493122038,"p50_ms":5.253,"p99_ms":62.097}
+{"type":"memory","db":"mysql","size":"medium","repeat":2,"cgroup_peak_bytes":933396480}
+{"type":"version","db":"mongodb","size":"medium","repeat":2,"version":"8.3.18"}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"load","concurrency":4,"ops":200000,"seconds":2.714064729,"ops_per_sec":73690.21006130912,"p50_ms":49.837,"p99_ms":104.543}
+{"type":"disk","db":"mongodb","size":"medium","repeat":2,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":434176,"cgroup_wbytes_after":437383168, "device_wbytes_before":208407827456,"device_wbytes_after":208852386816, "dir_bytes_before":210034688,"dir_bytes_after":428404736,"data_bytes":218288128}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"read","concurrency":1,"ops":62265,"seconds":10.000053722,"ops_per_sec":6226.466550176398,"p50_ms":0.145,"p99_ms":0.384}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"read","concurrency":16,"ops":385963,"seconds":10.00028596,"ops_per_sec":38595.1963317657,"p50_ms":0.281,"p99_ms":2.066}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"read","concurrency":64,"ops":398195,"seconds":10.001077796,"ops_per_sec":39815.20873272887,"p50_ms":0.665,"p99_ms":11.068}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"scan","concurrency":16,"ops":26656,"seconds":10.003878608,"ops_per_sec":2664.566519098249,"p50_ms":5.248,"p99_ms":17.845}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"mixed","concurrency":16,"ops":61388,"seconds":10.00397021,"ops_per_sec":6136.363734733672,"p50_ms":1.077,"p99_ms":8.208}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"mixed-read","concurrency":16,"ops":30794,"seconds":10.00397021,"ops_per_sec":3078.1778987324674,"p50_ms":0.263,"p99_ms":0.825}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"mixed-write","concurrency":16,"ops":30594,"seconds":10.00397021,"ops_per_sec":3058.1858360012047,"p50_ms":4.744,"p99_ms":9.1}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"write","concurrency":1,"ops":6493,"seconds":10.000847551,"ops_per_sec":649.2449731773738,"p50_ms":1.218,"p99_ms":3.168}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"write","concurrency":16,"ops":32893,"seconds":10.0328641,"ops_per_sec":3278.5254212702835,"p50_ms":4.602,"p99_ms":8.628}
+{"type":"measure","db":"mongodb","size":"medium","repeat":2,"workload":"write","concurrency":64,"ops":94018,"seconds":10.006903199,"ops_per_sec":9395.314227621919,"p50_ms":6.376,"p99_ms":13.612}
+{"type":"memory","db":"mongodb","size":"medium","repeat":2,"cgroup_peak_bytes":1201270784}
+{"type":"version","db":"epsilondb","size":"small","repeat":3,"version":"1.0.0"}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"load","concurrency":4,"ops":1000000,"seconds":9.390927015,"ops_per_sec":106485.75996839434,"p50_ms":33.639,"p99_ms":87.828}
+{"type":"disk","db":"epsilondb","size":"small","repeat":3,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":49152,"cgroup_wbytes_after":580444160, "device_wbytes_before":209958310912,"device_wbytes_after":210563404800, "dir_bytes_before":53248,"dir_bytes_after":354627584,"data_bytes":354623488}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"read","concurrency":1,"ops":126744,"seconds":10.000032876,"ops_per_sec":12674.358331779547,"p50_ms":0.074,"p99_ms":0.164}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"read","concurrency":16,"ops":539747,"seconds":10.000341683,"ops_per_sec":53972.855839269825,"p50_ms":0.23,"p99_ms":1.19}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"read","concurrency":64,"ops":475604,"seconds":10.002402176,"ops_per_sec":47548.977898646735,"p50_ms":1.204,"p99_ms":7.097}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"scan","concurrency":16,"ops":115186,"seconds":10.001127646,"ops_per_sec":11517.301256130773,"p50_ms":1.264,"p99_ms":5.07}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"mixed","concurrency":16,"ops":75766,"seconds":10.003804423,"ops_per_sec":7573.718637062163,"p50_ms":0.653,"p99_ms":5.649}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"mixed-read","concurrency":16,"ops":37954,"seconds":10.003804423,"ops_per_sec":3793.956618417989,"p50_ms":0.139,"p99_ms":0.513}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"mixed-write","concurrency":16,"ops":37812,"seconds":10.003804423,"ops_per_sec":3779.7620186441745,"p50_ms":3.959,"p99_ms":7.302}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"write","concurrency":1,"ops":5304,"seconds":10.00102121,"ops_per_sec":530.345840552417,"p50_ms":1.81,"p99_ms":2.981}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"write","concurrency":16,"ops":38673,"seconds":10.003685098,"ops_per_sec":3865.875387034299,"p50_ms":4.039,"p99_ms":7.488}
+{"type":"measure","db":"epsilondb","size":"small","repeat":3,"workload":"write","concurrency":64,"ops":112453,"seconds":10.004809408,"ops_per_sec":11239.894276254863,"p50_ms":5.49,"p99_ms":9.36}
+{"type":"memory","db":"epsilondb","size":"small","repeat":3,"cgroup_peak_bytes":686718976}
+{"type":"version","db":"postgres","size":"small","repeat":3,"version":"17.12 (Debian 17.12-1.pgdg13+1)"}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"load","concurrency":4,"ops":1000000,"seconds":2.7487006149999997,"ops_per_sec":363808.2643642149,"p50_ms":8.987,"p99_ms":35.313}
+{"type":"disk","db":"postgres","size":"small","repeat":3,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":48586752,"cgroup_wbytes_after":1025052672, "device_wbytes_before":211124720640,"device_wbytes_after":212107273216, "dir_bytes_before":40591360,"dir_bytes_after":528277504,"data_bytes":202481664}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"read","concurrency":1,"ops":91480,"seconds":10.000047897,"ops_per_sec":9147.956184034265,"p50_ms":0.1,"p99_ms":0.198}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"read","concurrency":16,"ops":776517,"seconds":10.000235882,"ops_per_sec":77649.86837937469,"p50_ms":0.18,"p99_ms":0.665}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"read","concurrency":64,"ops":739344,"seconds":10.00042954,"ops_per_sec":73931.22435818892,"p50_ms":0.552,"p99_ms":5.867}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"scan","concurrency":16,"ops":140472,"seconds":10.012731163,"ops_per_sec":14029.339019815647,"p50_ms":0.819,"p99_ms":13.362}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"mixed","concurrency":16,"ops":149382,"seconds":10.002111472,"ops_per_sec":14935.046506748231,"p50_ms":1.118,"p99_ms":3.41}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"mixed-read","concurrency":16,"ops":74782,"seconds":10.002111472,"ops_per_sec":7476.621332340216,"p50_ms":0.169,"p99_ms":0.512}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"mixed-write","concurrency":16,"ops":74600,"seconds":10.002111472,"ops_per_sec":7458.425174408015,"p50_ms":1.841,"p99_ms":4.807}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"write","concurrency":1,"ops":9656,"seconds":10.000180604,"ops_per_sec":965.5825611927118,"p50_ms":0.974,"p99_ms":1.866}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"write","concurrency":16,"ops":82066,"seconds":10.00166743,"ops_per_sec":8205.231835028133,"p50_ms":1.875,"p99_ms":3.421}
+{"type":"measure","db":"postgres","size":"small","repeat":3,"workload":"write","concurrency":64,"ops":236763,"seconds":10.00277546,"ops_per_sec":23669.730560961725,"p50_ms":2.521,"p99_ms":6.167}
+{"type":"memory","db":"postgres","size":"small","repeat":3,"cgroup_peak_bytes":981663744}
+{"type":"version","db":"mysql","size":"small","repeat":3,"version":"8.4.13"}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"load","concurrency":4,"ops":1000000,"seconds":5.281194644,"ops_per_sec":189351.09713028785,"p50_ms":14.561,"p99_ms":145.664}
+{"type":"disk","db":"mysql","size":"small","repeat":3,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":287449088,"cgroup_wbytes_after":1857069056, "device_wbytes_before":213335200768,"device_wbytes_after":214923068416, "dir_bytes_before":215728128,"dir_bytes_after":467275776,"data_bytes":251662336}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"read","concurrency":1,"ops":95960,"seconds":10.000128442,"ops_per_sec":9595.876748639866,"p50_ms":0.086,"p99_ms":0.23}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"read","concurrency":16,"ops":687443,"seconds":10.000217224,"ops_per_sec":68742.80674125484,"p50_ms":0.2,"p99_ms":0.759}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"read","concurrency":64,"ops":699948,"seconds":10.000992211,"ops_per_sec":69987.85572796802,"p50_ms":0.591,"p99_ms":7.552}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"scan","concurrency":16,"ops":227438,"seconds":10.001141204,"ops_per_sec":22741.20476461578,"p50_ms":0.562,"p99_ms":2.876}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"mixed","concurrency":16,"ops":144607,"seconds":10.003795209,"ops_per_sec":14455.213944194207,"p50_ms":1.107,"p99_ms":5.523}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"mixed-read","concurrency":16,"ops":72393,"seconds":10.003795209,"ops_per_sec":7236.553576673683,"p50_ms":0.176,"p99_ms":0.593}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"mixed-write","concurrency":16,"ops":72214,"seconds":10.003795209,"ops_per_sec":7218.660367520524,"p50_ms":1.731,"p99_ms":6.927}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"write","concurrency":1,"ops":6208,"seconds":10.002263618,"ops_per_sec":620.6595063969448,"p50_ms":1.599,"p99_ms":4.331}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"write","concurrency":16,"ops":75830,"seconds":10.003820647,"ops_per_sec":7580.103909873706,"p50_ms":1.77,"p99_ms":7.718}
+{"type":"measure","db":"mysql","size":"small","repeat":3,"workload":"write","concurrency":64,"ops":182375,"seconds":10.00732109,"ops_per_sec":18224.157929962053,"p50_ms":2.672,"p99_ms":14.769}
+{"type":"memory","db":"mysql","size":"small","repeat":3,"cgroup_peak_bytes":866664448}
+{"type":"version","db":"mongodb","size":"small","repeat":3,"version":"8.3.18"}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"load","concurrency":4,"ops":1000000,"seconds":4.578124431,"ops_per_sec":218430.06127764203,"p50_ms":16.327,"p99_ms":40.316}
+{"type":"disk","db":"mongodb","size":"small","repeat":3,"records":1000000, "user_bytes":116000000, "cgroup_wbytes_before":430080,"cgroup_wbytes_after":275771392, "device_wbytes_before":220006802432,"device_wbytes_after":220299502592, "dir_bytes_before":210034688,"dir_bytes_after":349351936,"data_bytes":139235328}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"read","concurrency":1,"ops":66504,"seconds":10.00000993,"ops_per_sec":6650.393396159358,"p50_ms":0.135,"p99_ms":0.332}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"read","concurrency":16,"ops":418354,"seconds":10.000121261,"ops_per_sec":41834.89270590756,"p50_ms":0.267,"p99_ms":1.835}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"read","concurrency":64,"ops":436263,"seconds":10.000927317,"ops_per_sec":43622.2548341514,"p50_ms":0.636,"p99_ms":10.602}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"scan","concurrency":16,"ops":26361,"seconds":10.003838889,"ops_per_sec":2635.088418805502,"p50_ms":5.413,"p99_ms":17.176}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"mixed","concurrency":16,"ops":84860,"seconds":10.00257592,"ops_per_sec":8483.81463721997,"p50_ms":1.484,"p99_ms":5.727}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"mixed-read","concurrency":16,"ops":42483,"seconds":10.00257592,"ops_per_sec":4247.205953723968,"p50_ms":0.262,"p99_ms":1.024}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"mixed-write","concurrency":16,"ops":42377,"seconds":10.00257592,"ops_per_sec":4236.608683496001,"p50_ms":3.378,"p99_ms":6.939}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"write","concurrency":1,"ops":8398,"seconds":10.000883817,"ops_per_sec":839.7257836077109,"p50_ms":1.086,"p99_ms":2.348}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"write","concurrency":16,"ops":46770,"seconds":10.002878625,"ops_per_sec":4675.654054534727,"p50_ms":3.31,"p99_ms":6.676}
+{"type":"measure","db":"mongodb","size":"small","repeat":3,"workload":"write","concurrency":64,"ops":98781,"seconds":10.005916324,"ops_per_sec":9872.259251565574,"p50_ms":6.054,"p99_ms":13.096}
+{"type":"memory","db":"mongodb","size":"small","repeat":3,"cgroup_peak_bytes":818683904}
+{"type":"version","db":"epsilondb","size":"medium","repeat":3,"version":"1.0.0"}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"load","concurrency":4,"ops":200000,"seconds":4.671994149,"ops_per_sec":42808.27278921321,"p50_ms":61.127,"p99_ms":850.882}
+{"type":"disk","db":"epsilondb","size":"medium","repeat":3,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":49152,"cgroup_wbytes_after":946728960, "device_wbytes_before":220917584896,"device_wbytes_after":221874013184, "dir_bytes_before":53248,"dir_bytes_after":561270784,"data_bytes":561266688}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"read","concurrency":1,"ops":125284,"seconds":10.000009526,"ops_per_sec":12528.38806545753,"p50_ms":0.074,"p99_ms":0.162}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"read","concurrency":16,"ops":561517,"seconds":10.000399282,"ops_per_sec":56149.45805320896,"p50_ms":0.208,"p99_ms":1.135}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"read","concurrency":64,"ops":572056,"seconds":10.001881218,"ops_per_sec":57194.840403672555,"p50_ms":1.001,"p99_ms":5.602}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"scan","concurrency":16,"ops":82147,"seconds":10.001723988,"ops_per_sec":8213.284039687498,"p50_ms":1.899,"p99_ms":5.999}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"mixed","concurrency":16,"ops":73036,"seconds":10.002784219,"ops_per_sec":7301.567083819546,"p50_ms":2.92,"p99_ms":5.84}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"mixed-read","concurrency":16,"ops":36402,"seconds":10.002784219,"ops_per_sec":3639.1867707048455,"p50_ms":0.143,"p99_ms":0.608}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"mixed-write","concurrency":16,"ops":36634,"seconds":10.002784219,"ops_per_sec":3662.3803131146997,"p50_ms":4.12,"p99_ms":7.393}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"write","concurrency":1,"ops":5284,"seconds":10.000330433,"ops_per_sec":528.3825404971996,"p50_ms":1.841,"p99_ms":3.017}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"write","concurrency":16,"ops":36478,"seconds":10.002534722,"ops_per_sec":3646.8756184138742,"p50_ms":4.07,"p99_ms":7.661}
+{"type":"measure","db":"epsilondb","size":"medium","repeat":3,"workload":"write","concurrency":64,"ops":89825,"seconds":10.004357949,"ops_per_sec":8978.58717749884,"p50_ms":5.858,"p99_ms":12.404}
+{"type":"memory","db":"epsilondb","size":"medium","repeat":3,"cgroup_peak_bytes":1647960064}
+{"type":"version","db":"postgres","size":"medium","repeat":3,"version":"17.12 (Debian 17.12-1.pgdg13+1)"}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"load","concurrency":4,"ops":200000,"seconds":1.464500785,"ops_per_sec":136565.3074743828,"p50_ms":24.512,"p99_ms":65.607}
+{"type":"disk","db":"postgres","size":"medium","repeat":3,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":48275456,"cgroup_wbytes_after":1014976512, "device_wbytes_before":223599043584,"device_wbytes_after":224572822528, "dir_bytes_before":40591360,"dir_bytes_after":519782400,"data_bytes":244318208}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"read","concurrency":1,"ops":93958,"seconds":10.00007116,"ops_per_sec":9395.733139962977,"p50_ms":0.099,"p99_ms":0.188}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"read","concurrency":16,"ops":772356,"seconds":10.000179789,"ops_per_sec":77234.21141383641,"p50_ms":0.18,"p99_ms":0.635}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"read","concurrency":64,"ops":675960,"seconds":10.000342653,"ops_per_sec":67593.68388214367,"p50_ms":0.602,"p99_ms":10.194}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"scan","concurrency":16,"ops":87967,"seconds":10.001339248,"ops_per_sec":8795.522061467022,"p50_ms":1.543,"p99_ms":5.821}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"mixed","concurrency":16,"ops":153454,"seconds":10.001110315,"ops_per_sec":15343.696366376897,"p50_ms":1.238,"p99_ms":3.332}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"mixed-read","concurrency":16,"ops":76272,"seconds":10.001110315,"ops_per_sec":7626.353234560836,"p50_ms":0.162,"p99_ms":0.404}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"mixed-write","concurrency":16,"ops":77182,"seconds":10.001110315,"ops_per_sec":7717.34313181606,"p50_ms":1.782,"p99_ms":5.21}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"write","concurrency":1,"ops":10543,"seconds":10.000647344,"ops_per_sec":1054.2317549398829,"p50_ms":0.911,"p99_ms":1.579}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"write","concurrency":16,"ops":80016,"seconds":10.001428425,"ops_per_sec":8000.4571946931665,"p50_ms":1.875,"p99_ms":5.366}
+{"type":"measure","db":"postgres","size":"medium","repeat":3,"workload":"write","concurrency":64,"ops":196030,"seconds":10.001776365,"ops_per_sec":19599.518410147935,"p50_ms":2.832,"p99_ms":9.926}
+{"type":"memory","db":"postgres","size":"medium","repeat":3,"cgroup_peak_bytes":1795371008}
+{"type":"version","db":"mysql","size":"medium","repeat":3,"version":"8.4.13"}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"load","concurrency":4,"ops":200000,"seconds":5.901796126,"ops_per_sec":33887.988627548875,"p50_ms":89.664,"p99_ms":323.66}
+{"type":"disk","db":"mysql","size":"medium","repeat":3,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":286711808,"cgroup_wbytes_after":2745438208, "device_wbytes_before":227669328896,"device_wbytes_after":230146991104, "dir_bytes_before":215728128,"dir_bytes_after":605687808,"data_bytes":390074368}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"read","concurrency":1,"ops":53804,"seconds":10.000316916,"ops_per_sec":5380.229491919034,"p50_ms":0.121,"p99_ms":0.81}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"read","concurrency":16,"ops":369608,"seconds":10.000476689,"ops_per_sec":36959.0382033038,"p50_ms":0.308,"p99_ms":2.123}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"read","concurrency":64,"ops":433548,"seconds":10.001297108,"ops_per_sec":43349.177143553374,"p50_ms":0.826,"p99_ms":18.646}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"scan","concurrency":16,"ops":66284,"seconds":10.001766051,"ops_per_sec":6627.2295974542185,"p50_ms":2.163,"p99_ms":6.858}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"mixed","concurrency":16,"ops":103611,"seconds":10.002380167,"ops_per_sec":10358.634472006466,"p50_ms":1.361,"p99_ms":11.039}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"mixed-read","concurrency":16,"ops":51615,"seconds":10.002380167,"ops_per_sec":5160.271769142406,"p50_ms":0.219,"p99_ms":2.357}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"mixed-write","concurrency":16,"ops":51996,"seconds":10.002380167,"ops_per_sec":5198.362702864061,"p50_ms":2.002,"p99_ms":12.974}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"write","concurrency":1,"ops":4987,"seconds":10.000703246,"ops_per_sec":498.664931588152,"p50_ms":1.834,"p99_ms":5.72}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"write","concurrency":16,"ops":47998,"seconds":10.002083981,"ops_per_sec":4798.799939210388,"p50_ms":2.073,"p99_ms":24.736}
+{"type":"measure","db":"mysql","size":"medium","repeat":3,"workload":"write","concurrency":64,"ops":57652,"seconds":10.027938601,"ops_per_sec":5749.137713532755,"p50_ms":5.008,"p99_ms":58.218}
+{"type":"memory","db":"mysql","size":"medium","repeat":3,"cgroup_peak_bytes":933576704}
+{"type":"version","db":"mongodb","size":"medium","repeat":3,"version":"8.3.18"}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"load","concurrency":4,"ops":200000,"seconds":2.385665349,"ops_per_sec":83834.05496660882,"p50_ms":42.72,"p99_ms":141.734}
+{"type":"disk","db":"mongodb","size":"medium","repeat":3,"records":200000, "user_bytes":208000000, "cgroup_wbytes_before":434176,"cgroup_wbytes_after":435879936, "device_wbytes_before":235274417152,"device_wbytes_after":235717399552, "dir_bytes_before":210034688,"dir_bytes_after":428154880,"data_bytes":218038272}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"read","concurrency":1,"ops":66221,"seconds":10.000016616,"ops_per_sec":6622.088996736923,"p50_ms":0.139,"p99_ms":0.314}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"read","concurrency":16,"ops":405930,"seconds":10.000266107,"ops_per_sec":40591.91982059923,"p50_ms":0.277,"p99_ms":1.833}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"read","concurrency":64,"ops":410526,"seconds":10.001491193,"ops_per_sec":41046.47917775755,"p50_ms":0.658,"p99_ms":10.451}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"scan","concurrency":16,"ops":27712,"seconds":10.002696815,"ops_per_sec":2770.452860117004,"p50_ms":5.07,"p99_ms":16.926}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"mixed","concurrency":16,"ops":62643,"seconds":10.004051566,"ops_per_sec":6261.7630053907305,"p50_ms":2.927,"p99_ms":8}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"mixed-read","concurrency":16,"ops":31260,"seconds":10.004051566,"ops_per_sec":3124.7339933993303,"p50_ms":0.263,"p99_ms":0.816}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"mixed-write","concurrency":16,"ops":31383,"seconds":10.004051566,"ops_per_sec":3137.0290119914002,"p50_ms":4.687,"p99_ms":8.992}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"write","concurrency":1,"ops":6791,"seconds":10.000840087,"ops_per_sec":679.0429544841496,"p50_ms":1.196,"p99_ms":2.822}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"write","concurrency":16,"ops":30405,"seconds":10.003282276,"ops_per_sec":3039.502351437993,"p50_ms":4.688,"p99_ms":9.347}
+{"type":"measure","db":"mongodb","size":"medium","repeat":3,"workload":"write","concurrency":64,"ops":63069,"seconds":10.008050944,"ops_per_sec":6301.826434827548,"p50_ms":8.159,"p99_ms":42.657}

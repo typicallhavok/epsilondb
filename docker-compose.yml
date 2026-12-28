@@ -1,0 +1,26 @@
+# docker compose up -d
+# docker compose exec epsilondb epsilondb cli
+#
+# Optional, from the shell or a .env file next to this one:
+#   EPSILONDB_PASSWORD  require AUTH (default: none)
+#   EPSILONDB_PORT      port on this machine (default: 7379)
+#   EPSILONDB_BIND      address on this machine; 0.0.0.0 opens it to the network,
+#                       so set a password too (default: 127.0.0.1)
+
+name: epsilondb
+
+services:
+  epsilondb:
+    image: typicallhavok/epsilondb:1.0.0
+    build: .
+    ports:
+      - "${EPSILONDB_BIND:-127.0.0.1}:${EPSILONDB_PORT:-7379}:7379"
+    environment:
+      EPSILONDB_PASSWORD: ${EPSILONDB_PASSWORD:-}
+    volumes:
+      - epsilondb-data:/data
+    restart: unless-stopped
+    stop_grace_period: 30s
+
+volumes:
+  epsilondb-data:

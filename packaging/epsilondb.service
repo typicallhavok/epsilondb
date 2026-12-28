@@ -1,0 +1,53 @@
+[Unit]
+Description=EpsilonDB key-value database server
+Documentation=https://github.com/typicallhavok/epsilondb
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=epsilondb
+Group=epsilondb
+Environment=EPSILONDB_DIR=/var/lib/epsilondb
+EnvironmentFile=-/etc/epsilondb/epsilondb.conf
+ExecStart=/usr/local/bin/epsilondb server
+Restart=on-failure
+RestartSec=2
+# SIGTERM makes the server checkpoint and exit; give it time to finish.
+TimeoutStopSec=60
+LimitNOFILE=65536
+
+StateDirectory=epsilondb
+StateDirectoryMode=0750
+UMask=0027
+
+# The server needs its data directory and a TCP socket, and nothing else.
+NoNewPrivileges=yes
+CapabilityBoundingSet=
+AmbientCapabilities=
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectClock=yes
+ProtectHostname=yes
+ProtectKernelLogs=yes
+ProtectKernelModules=yes
+ProtectKernelTunables=yes
+ProtectControlGroups=yes
+ProtectProc=invisible
+ProcSubset=pid
+RestrictAddressFamilies=AF_INET AF_UNIX AF_NETLINK
+RestrictNamespaces=yes
+RestrictRealtime=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+MemoryDenyWriteExecute=yes
+RemoveIPC=yes
+SystemCallArchitectures=native
+SystemCallFilter=@system-service
+SystemCallFilter=~@privileged @resources
+SystemCallErrorNumber=EPERM
+
+[Install]
+WantedBy=multi-user.target

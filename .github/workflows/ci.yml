@@ -1,0 +1,86 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.name }})
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: release
+            sanitize: ""
+            build_type: Release
+          - name: address and undefined sanitizers
+            sanitize: address,undefined
+            build_type: RelWithDebInfo
+          - name: thread sanitizer
+            sanitize: thread
+            build_type: RelWithDebInfo
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install build tools
+        run: sudo apt-get update && sudo apt-get install -y cmake g++ make zlib1g-dev
+      - name: Configure
+        run: >
+          cmake -S . -B build
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }}
+          -DEPSILONDB_SANITIZE=${{ matrix.sanitize }}
+      - name: Build
+        run: cmake --build build --parallel "$(nproc)"
+      - name: Allow the sanitizers' memory layout
+        if: matrix.sanitize != ''
+        run: sudo sysctl vm.mmap_rnd_bits=28
+      - name: Test
+        run: ctest --test-dir build --output-on-failure
+
+  docker:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the image and run the tests in it
+        run: docker build --build-arg RUN_TESTS=1 --build-arg REVISION=${{ github.sha }} -t epsilondb:ci .
+      - name: Check that data survives a restart
+        run: |
+          wait_healthy() {
+            for attempt in $(seq 60); do
+              [ "$(docker inspect -f '{{.State.Health.Status}}' db)" = healthy ] && return 0
+              sleep 1
+            done
+            docker logs db
+            return 1
+          }
+          docker run -d --name db -e EPSILONDB_PASSWORD=ci-secret -v ci-data:/data epsilondb:ci
+          wait_healthy
+          docker exec db epsilondb cli set key value
+          docker stop db
+          test "$(docker inspect -f '{{.State.ExitCode}}' db)" = 0
+          docker start db
+          wait_healthy
+          test "$(docker exec db epsilondb cli get key)" = '"value"'
+
+  install:
+    # The runner is a full machine, so this covers the systemd service too.
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install, then install again
+        run: |
+          sudo bash packaging/install.sh
+          epsilondb cli set key value
+          sudo bash packaging/install.sh
+          systemctl is-active epsilondb
+          test "$(epsilondb cli get key)" = '"value"'
+      - name: Uninstall
+        run: |
+          sudo bash packaging/uninstall.sh --purge
+          test ! -e /usr/local/bin/epsilondb
+          test ! -e /var/lib/epsilondb

@@ -14,13 +14,13 @@
 
 #include "../codec/node_codec.hpp"
 
-constexpr std::size_t PAGE_SIZE = 4096;
+constexpr std::size_t DEFAULT_PAGE_SIZE = 4096;
 
 // A file of fixed-size pages: page `id` starts at byte id * page_size.
 class Pager {
 public:
-    explicit Pager(const std::filesystem::path& path, std::size_t page_size = PAGE_SIZE)
-        : page_size_(page_size), file_(::open(path.c_str(), O_RDWR | O_CREAT, 0644)) {
+    explicit Pager(const std::filesystem::path& path, std::size_t page_size = DEFAULT_PAGE_SIZE)
+        : page_size_(page_size), file_(::open(path.c_str(), O_RDWR | O_CREAT | O_CLOEXEC, 0644)) {
         if (file_ == -1) fail("open");
     }
 
