@@ -184,4 +184,4 @@ The tests cover the tree against `std::map` across page shapes, recovery after
 
 ## License
 
-[MIT](LICENSE)
+[Apache 2.0](LICENSE). Copyright notice in [NOTICE](NOTICE).

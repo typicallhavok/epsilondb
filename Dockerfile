@@ -24,13 +24,14 @@ ARG REVISION=unknown
 LABEL org.opencontainers.image.title="EpsilonDB" \
       org.opencontainers.image.description="A key-value database built on a B-epsilon tree, speaking the Redis protocol" \
       org.opencontainers.image.version="1.0.0" \
-      org.opencontainers.image.licenses="MIT" \
+      org.opencontainers.image.licenses="Apache-2.0" \
       org.opencontainers.image.revision="${REVISION}" \
       org.opencontainers.image.url="https://github.com/typicallhavok/epsilondb" \
       org.opencontainers.image.source="https://github.com/typicallhavok/epsilondb" \
       org.opencontainers.image.documentation="https://github.com/typicallhavok/epsilondb#readme"
 
 COPY --from=build /out/bin/epsilondb /usr/local/bin/epsilondb
+COPY LICENSE NOTICE /usr/share/doc/epsilondb/
 # A new named volume takes its ownership from this directory.
 COPY --from=build --chown=65532:65532 /out/data /data
 
