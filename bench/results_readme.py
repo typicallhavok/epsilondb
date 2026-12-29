@@ -104,8 +104,13 @@ table(["EpsilonDB", "Before", "After"], rows)
 out.append("""## Tuning
 
 `bench/tune.sh` sweeps page size, fanout, buffer, cache, log limit and Bloom filters.
-The `shape*.csv` and `knobs-*.csv` files are from an **earlier version**, which decoded
-every leaf it read; use them for the direction of each setting, not for its speed.
+`shape.csv` and `knobs-*.csv` hold one run per setting on the current code, around a
+256 MB cache and a 64 MB log. Identical settings differed by as much as 1.8x in speed on
+this laptop, so only large gaps between them mean anything. `shape-4k-values.csv` is from
+an earlier version.
+
+Reusing free pages newest first or oldest first made no measurable difference: disk use
+was the same and speeds were within that spread.
 
 The default page size was picked after reads started searching pages in place
 (medians of 3 runs, 256 MB cache, 64 MB log, measured before the two changes above):
@@ -130,7 +135,7 @@ The raw results are in [bench/results](../bench/results/).
 | `server.raw.jsonl` | Every server measurement |
 | `postgres19-100b.json`, `.raw.jsonl` | A later run of EpsilonDB and PostgreSQL 19, 100 B values |
 | `server.raw.before-fixes.jsonl` | The server run before the two changes |
-| `shape*.csv`, `knobs-*.csv` | Earlier tuning sweeps |
+| `shape*.csv`, `knobs-*.csv` | Tuning sweeps |
 
 ## Running them again
 

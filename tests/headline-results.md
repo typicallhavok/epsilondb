@@ -23,8 +23,8 @@ EpsilonDB writes 4.9 bytes to disk per byte stored, SQLite 93. Each insert is it
 commit and neither database syncs it (SQLite in WAL mode with `synchronous=NORMAL`).
 Keys arrive in random order; sorted keys would suit SQLite's B-tree much better.
 
-With 1,000 inserts per transaction (`bench/results/batched-inserts.csv`) it is 168k/s
-against 29k/s:
+With 1,000 inserts per transaction (`bench/results/batched-inserts.csv`) the lead is much
+smaller: 163k/s against 49k/s, 3.3x. SQLite's runs ranged from 35k/s to 55k/s.
 
 ```sh
 LOAD_BATCH=1000 ENGINES="epsilondb sqlite" PAYLOADS=small OUT=bench/results/local/batched.csv bench/embedded/run.sh

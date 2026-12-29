@@ -36,7 +36,7 @@ case ${1:-shape} in
         for payload in small medium large; do
             for page in 4096 8192 16384 32768 65536; do
                 for fanout in 4 8 16 32 64; do
-                    run $payload $page $fanout 0 64 16 1
+                    run $payload $page $fanout 0 256 64 1
                 done
             done
         done
@@ -45,15 +45,15 @@ case ${1:-shape} in
         payload=$2 page=$3 fanout=$4
         OUT=bench/results/knobs-$payload.csv
         echo $HEADER > $OUT
-        for buffer in 0 25 40 60 75; do run $payload $page $fanout $buffer 64 16 1; done
-        for cache in 16 256 1024; do run $payload $page $fanout 0 $cache 16 1; done
-        for wal in 4 64 128; do run $payload $page $fanout 0 64 $wal 1; done
-        run $payload $page $fanout 0 64 16 0
+        for buffer in 0 25 40 60 75; do run $payload $page $fanout $buffer 256 64 1; done
+        for cache in 16 64 1024; do run $payload $page $fanout 0 $cache 64 1; done
+        for wal in 4 16 128; do run $payload $page $fanout 0 256 $wal 1; done
+        run $payload $page $fanout 0 256 64 0
         # Free pages reused newest first, against the runs above (oldest first). Each
         # order is run three times, in turn, because the difference may be small.
         for round in 1 2 3; do
-            run $payload $page $fanout 0 64 16 1 0
-            run $payload $page $fanout 0 64 16 1 1
+            run $payload $page $fanout 0 256 64 1 0
+            run $payload $page $fanout 0 256 64 1 1
         done
         ;;
     *)
