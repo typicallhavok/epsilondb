@@ -2,8 +2,10 @@
 import csv
 import json
 
+from published import POSTGRES_VERSION, server_report
+
 rows = list(csv.DictReader(open("bench/results/embedded.csv", newline="")))
-report = json.load(open("bench/results/server.json", encoding="utf-8"))
+report = server_report()
 
 SIZES = {"small": 100, "medium": 1024, "large": 8192}
 
@@ -64,7 +66,7 @@ def server_run(size):
         }
     metadata = report["metadata"][0]
     return {"valueBytes": SIZES[size], "keyBytes": 16,
-            "records": metadata["records_" + size], "results": results}
+            "records": metadata["records_" + size], "note": "PostgreSQL " + POSTGRES_VERSION[size], "results": results}
 
 
 def metric(id, label, better="higher", unit="/s"):
@@ -94,9 +96,10 @@ data = {
     "server": {
         "method": "One server at a time in a container with 4 CPUs, 2 GB and a 256 MB cache; a Go client on "
                   "the same Docker network; every acknowledged write on disk; 3 repeats, median. Scans "
-                  "(16 connections) return 100 records. Space is data files only, without logs.",
+                  "(16 connections) return 100 records. Space is data files only, without logs. "
+                  "EpsilonDB and PostgreSQL with 100 B values are from a later run.",
         "engines": [{"id": "epsilondb", "name": "EpsilonDB", "version": "1.0.0"},
-                    {"id": "postgresql", "name": "PostgreSQL", "version": "17"},
+                    {"id": "postgresql", "name": "PostgreSQL", "version": ""},
                     {"id": "mysql", "name": "MySQL", "version": "8.4"},
                     {"id": "mongodb", "name": "MongoDB", "version": "8"}],
         "metrics": [metric("loadPerSec", "Bulk load, records"), metric("reads1", "Reads, 1 connection"),

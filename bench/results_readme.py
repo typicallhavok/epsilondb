@@ -2,8 +2,10 @@
 import csv
 import json
 
+from published import POSTGRES_VERSION, server_report
+
 embedded = list(csv.DictReader(open("bench/results/embedded.csv", newline="")))
-server = json.load(open("bench/results/server.json", encoding="utf-8"))
+server = server_report()
 meta = server["metadata"][0]
 out = []
 
@@ -52,11 +54,15 @@ for payload, label in (("small", "100 B values"), ("medium", "1 KiB values"), ("
     rows.append(["Bytes on disk per byte stored"] + [ratio(find[e, "load"]["space_amp"]) for e in engines])
     table(["", "EpsilonDB", "SQLite", "RocksDB"], rows)
 
-out.append("""## Server: EpsilonDB, PostgreSQL 17, MySQL 8.4, MongoDB 8
+out.append("""## Server: EpsilonDB, PostgreSQL, MySQL 8.4, MongoDB 8
 
 One server at a time in a container (4 CPUs, 2 GB), a Go client on the same Docker
 network, every acknowledged write on disk. Operations per second. Method and settings:
 [../server/README.md](../server/README.md).
+
+EpsilonDB and PostgreSQL 19 with 100 B values come from a later run
+(`postgres19-100b.json`); the rest, including PostgreSQL 17 with 1 KiB values, from the
+full run (`server.json`).
 """)
 
 SERVERS = ("epsilondb", "postgres", "mysql", "mongodb")
@@ -73,7 +79,7 @@ for size, label in (("small", "100 B values"), ("medium", "1 KiB values")):
                          ("space_amp_data", "Bytes on disk per byte stored, data files"),
                          ("space_amp_directory", "Same, with logs and everything else")):
         rows.append([name] + [ratio(disk[e][metric]["median"]) for e in SERVERS])
-    table(["Workload", "EpsilonDB", "PostgreSQL", "MySQL", "MongoDB"], rows)
+    table(["Workload", "EpsilonDB", "PostgreSQL " + POSTGRES_VERSION[size], "MySQL", "MongoDB"], rows)
 
 out.append("""## What changed between runs
 

@@ -4,3 +4,4 @@
 testdata/
 build*/
 bench/results/local/
+__pycache__/

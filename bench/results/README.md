@@ -57,34 +57,38 @@ How it works and every setting: [../embedded/README.md](../embedded/README.md).
 | Bytes written per byte stored (inserts) | 4.23 | 4.23 | 3.02 |
 | Bytes on disk per byte stored | 2.52 | 1.07 | 1.01 |
 
-## Server: EpsilonDB, PostgreSQL 17, MySQL 8.4, MongoDB 8
+## Server: EpsilonDB, PostgreSQL, MySQL 8.4, MongoDB 8
 
 One server at a time in a container (4 CPUs, 2 GB), a Go client on the same Docker
 network, every acknowledged write on disk. Operations per second. Method and settings:
 [../server/README.md](../server/README.md).
 
+EpsilonDB and PostgreSQL 19 with 100 B values come from a later run
+(`postgres19-100b.json`); the rest, including PostgreSQL 17 with 1 KiB values, from the
+full run (`server.json`).
+
 ### 100 B values, 1,000,000 records
 
-| Workload | EpsilonDB | PostgreSQL | MySQL | MongoDB |
+| Workload | EpsilonDB | PostgreSQL 19 | MySQL | MongoDB |
 |---|---|---|---|---|
-| load, 4 conn. | 132,699 (p99 57.3 ms) | 398,687 (p99 29.7 ms) | 207,424 (p99 101.1 ms) | 245,843 (p99 39.4 ms) |
-| mixed, 16 conn. | 16,204 (p99 2.4 ms) | 17,483 (p99 2.4 ms) | 15,588 (p99 5.0 ms) | 9,117 (p99 5.5 ms) |
-| mixed-read, 16 conn. | 8,095 (p99 0.4 ms) | 8,730 (p99 0.3 ms) | 7,784 (p99 0.4 ms) | 4,561 (p99 0.9 ms) |
-| mixed-write, 16 conn. | 8,108 (p99 2.8 ms) | 8,706 (p99 3.2 ms) | 7,804 (p99 5.8 ms) | 4,556 (p99 6.7 ms) |
-| read, 1 conn. | 14,092 (p99 0.1 ms) | 10,067 (p99 0.2 ms) | 10,917 (p99 0.2 ms) | 7,395 (p99 0.3 ms) |
-| read, 16 conn. | 128,123 (p99 0.4 ms) | 85,471 (p99 0.5 ms) | 75,940 (p99 0.6 ms) | 46,375 (p99 1.6 ms) |
-| read, 64 conn. | 189,053 (p99 2.7 ms) | 80,122 (p99 3.8 ms) | 78,457 (p99 4.2 ms) | 47,723 (p99 9.5 ms) |
-| scan, 16 conn. | 33,604 (p99 2.2 ms) | 15,602 (p99 11.2 ms) | 24,842 (p99 2.6 ms) | 2,974 (p99 15.2 ms) |
-| write, 1 conn. | 1,206 (p99 1.2 ms) | 1,120 (p99 1.4 ms) | 645 (p99 4.3 ms) | 903 (p99 2.2 ms) |
-| write, 16 conn. | 8,086 (p99 2.7 ms) | 8,812 (p99 2.8 ms) | 8,436 (p99 6.1 ms) | 4,814 (p99 6.5 ms) |
-| write, 64 conn. | 18,586 (p99 7.4 ms) | 26,203 (p99 5.7 ms) | 21,795 (p99 13.2 ms) | 10,576 (p99 13.7 ms) |
-| Bytes written per byte stored | 5.52 | 8.41 | 14.77 | 2.37 |
-| Bytes on disk per byte stored, data files | 3.06 | 1.74 | 2.17 | 1.21 |
-| Same, with logs and everything else | 3.06 | 4.55 | 4.03 | 3.02 |
+| load, 4 conn. | 122,361 (p99 66.4 ms) | 369,193 (p99 32.0 ms) | 207,424 (p99 101.1 ms) | 245,843 (p99 39.4 ms) |
+| mixed, 16 conn. | 15,878 (p99 2.5 ms) | 16,701 (p99 2.5 ms) | 15,588 (p99 5.0 ms) | 9,117 (p99 5.5 ms) |
+| mixed-read, 16 conn. | 7,942 (p99 0.5 ms) | 8,341 (p99 0.4 ms) | 7,784 (p99 0.4 ms) | 4,561 (p99 0.9 ms) |
+| mixed-write, 16 conn. | 7,939 (p99 3.0 ms) | 8,355 (p99 3.1 ms) | 7,804 (p99 5.8 ms) | 4,556 (p99 6.7 ms) |
+| read, 1 conn. | 13,455 (p99 0.1 ms) | 9,409 (p99 0.2 ms) | 10,917 (p99 0.2 ms) | 7,395 (p99 0.3 ms) |
+| read, 16 conn. | 119,192 (p99 0.5 ms) | 81,125 (p99 0.6 ms) | 75,940 (p99 0.6 ms) | 46,375 (p99 1.6 ms) |
+| read, 64 conn. | 176,282 (p99 2.6 ms) | 72,746 (p99 6.4 ms) | 78,457 (p99 4.2 ms) | 47,723 (p99 9.5 ms) |
+| scan, 16 conn. | 31,245 (p99 2.3 ms) | 14,962 (p99 14.1 ms) | 24,842 (p99 2.6 ms) | 2,974 (p99 15.2 ms) |
+| write, 1 conn. | 1,195 (p99 1.2 ms) | 1,084 (p99 1.5 ms) | 645 (p99 4.3 ms) | 903 (p99 2.2 ms) |
+| write, 16 conn. | 8,005 (p99 3.1 ms) | 8,663 (p99 2.9 ms) | 8,436 (p99 6.1 ms) | 4,814 (p99 6.5 ms) |
+| write, 64 conn. | 17,524 (p99 8.2 ms) | 24,590 (p99 5.8 ms) | 21,795 (p99 13.2 ms) | 10,576 (p99 13.7 ms) |
+| Bytes written per byte stored | 5.51 | 8.41 | 14.77 | 2.37 |
+| Bytes on disk per byte stored, data files | 3.05 | 1.74 | 2.17 | 1.21 |
+| Same, with logs and everything else | 3.05 | 4.56 | 4.03 | 3.02 |
 
 ### 1 KiB values, 200,000 records
 
-| Workload | EpsilonDB | PostgreSQL | MySQL | MongoDB |
+| Workload | EpsilonDB | PostgreSQL 17 | MySQL | MongoDB |
 |---|---|---|---|---|
 | load, 4 conn. | 48,574 (p99 794.7 ms) | 136,595 (p99 67.9 ms) | 34,703 (p99 412.2 ms) | 77,156 (p99 117.6 ms) |
 | mixed, 16 conn. | 14,476 (p99 3.7 ms) | 16,103 (p99 3.2 ms) | 11,417 (p99 8.9 ms) | 6,704 (p99 7.7 ms) |
@@ -108,12 +112,12 @@ sharing the tree), from `server.raw.before-fixes.jsonl`, 100 B values:
 
 | EpsilonDB | Before | After |
 |---|---|---|
-| Reads, 16 conn. | 53,609 | 128,123 |
-| Reads, 64 conn. | 47,549 | 189,053 |
-| Range scans | 11,517 | 33,604 |
-| Durable writes, 1 conn. | 512 | 1,206 |
-| Durable writes, 16 conn. | 3,749 | 8,086 |
-| Bulk load | 104,510 | 132,699 |
+| Reads, 16 conn. | 53,609 | 119,192 |
+| Reads, 64 conn. | 47,549 | 176,282 |
+| Range scans | 11,517 | 31,245 |
+| Durable writes, 1 conn. | 512 | 1,195 |
+| Durable writes, 16 conn. | 3,749 | 8,005 |
+| Bulk load | 104,510 | 122,361 |
 
 ## Tuning
 

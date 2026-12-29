@@ -194,7 +194,7 @@ window.EPSILON_BENCH = {
     ]
   },
   "server": {
-    "method": "One server at a time in a container with 4 CPUs, 2 GB and a 256 MB cache; a Go client on the same Docker network; every acknowledged write on disk; 3 repeats, median. Scans (16 connections) return 100 records. Space is data files only, without logs.",
+    "method": "One server at a time in a container with 4 CPUs, 2 GB and a 256 MB cache; a Go client on the same Docker network; every acknowledged write on disk; 3 repeats, median. Scans (16 connections) return 100 records. Space is data files only, without logs. EpsilonDB and PostgreSQL with 100 B values are from a later run.",
     "engines": [
       {
         "id": "epsilondb",
@@ -204,7 +204,7 @@ window.EPSILON_BENCH = {
       {
         "id": "postgresql",
         "name": "PostgreSQL",
-        "version": "17"
+        "version": ""
       },
       {
         "id": "mysql",
@@ -278,26 +278,27 @@ window.EPSILON_BENCH = {
         "valueBytes": 100,
         "keyBytes": 16,
         "records": 1000000,
+        "note": "PostgreSQL 19",
         "results": {
           "epsilondb": {
-            "loadPerSec": 132699,
-            "reads1": 14092,
-            "reads16": 128123,
-            "reads64": 189053,
-            "rangeScansPerSec": 33604,
-            "writes16": 8086,
-            "writes64": 18586,
-            "writeAmp": 5.52,
-            "spaceAmp": 3.06
+            "loadPerSec": 122361,
+            "reads1": 13455,
+            "reads16": 119192,
+            "reads64": 176282,
+            "rangeScansPerSec": 31245,
+            "writes16": 8005,
+            "writes64": 17524,
+            "writeAmp": 5.51,
+            "spaceAmp": 3.05
           },
           "postgresql": {
-            "loadPerSec": 398687,
-            "reads1": 10067,
-            "reads16": 85471,
-            "reads64": 80122,
-            "rangeScansPerSec": 15602,
-            "writes16": 8812,
-            "writes64": 26203,
+            "loadPerSec": 369193,
+            "reads1": 9409,
+            "reads16": 81125,
+            "reads64": 72746,
+            "rangeScansPerSec": 14962,
+            "writes16": 8663,
+            "writes64": 24590,
             "writeAmp": 8.41,
             "spaceAmp": 1.74
           },
@@ -329,6 +330,7 @@ window.EPSILON_BENCH = {
         "valueBytes": 1024,
         "keyBytes": 16,
         "records": 200000,
+        "note": "PostgreSQL 17",
         "results": {
           "epsilondb": {
             "loadPerSec": 48574,

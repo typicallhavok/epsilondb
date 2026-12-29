@@ -44,9 +44,8 @@ Read the `read` rows. About 12 minutes.
 | 16 | 119k/s | 81k/s |
 | 64 | 176k/s | 73k/s |
 
-This run is `bench/results/postgres19-100b.json`. The tables elsewhere come from an
-earlier full run against PostgreSQL 17, which gave the same 2.4x at 64 connections
-(189k/s against 80k/s).
+This run is `bench/results/postgres19-100b.json`. An earlier full run against
+PostgreSQL 17 gave the same 2.4x at 64 connections (189k/s against 80k/s).
 
 PostgreSQL does more for each lookup: it parses and plans SQL and keeps row versions
 for transactions. It runs with default settings apart from `shared_buffers`.

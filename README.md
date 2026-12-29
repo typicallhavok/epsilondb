@@ -147,16 +147,16 @@ SQLite's and range scans are 20% slower.
 
 ### As a server
 
-| | EpsilonDB | PostgreSQL 17 | MySQL 8.4 | MongoDB 8 |
+| | EpsilonDB | PostgreSQL 19 | MySQL 8.4 | MongoDB 8 |
 |---|---|---|---|---|
-| Reads/s, 1 connection | 14k | 10k | 11k | 7.4k |
-| Reads/s, 16 connections | 128k | 85k | 76k | 46k |
-| Reads/s, 64 connections | 189k | 80k | 78k | 48k |
-| Range scans/s | 34k | 16k | 25k | 3.0k |
+| Reads/s, 1 connection | 13k | 9.4k | 11k | 7.4k |
+| Reads/s, 16 connections | 119k | 81k | 76k | 46k |
+| Reads/s, 64 connections | 176k | 73k | 78k | 48k |
+| Range scans/s | 31k | 15k | 25k | 3.0k |
 | Durable writes/s, 1 connection | 1.2k | 1.1k | 0.6k | 0.9k |
-| Durable writes/s, 16 connections | 8.1k | 8.8k | 8.4k | 4.8k |
-| Durable writes/s, 64 connections | 19k | 26k | 22k | 11k |
-| Bulk load, records/s | 133k | 399k | 207k | 246k |
+| Durable writes/s, 16 connections | 8.0k | 8.7k | 8.4k | 4.8k |
+| Durable writes/s, 64 connections | 18k | 25k | 22k | 11k |
+| Bulk load, records/s | 122k | 369k | 207k | 246k |
 | Bytes written per byte stored | 5.5 | 8.4 | 14.8 | 2.4 |
 | Bytes on disk per byte stored, data files | 3.1 | 1.7 | 2.2 | 1.2 |
 
