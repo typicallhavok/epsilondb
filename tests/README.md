@@ -4,7 +4,7 @@ Run every command from the repository root.
 
 You need Docker and Git. On Linux, any shell with `bash` works. On Windows, use
 **Git Bash** with Docker Desktop (not WSL). The benchmarks download the official
-`postgres:17`, `mysql:8.4` and `mongo:8` images and build the rest themselves.
+`postgres:19`, `mysql:8.4` and `mongo:8` images and build the rest themselves.
 
 ## 1. The tests
 
@@ -79,6 +79,9 @@ DBS="epsilondb postgres" SIZES=small REPEATS=1 OUT=bench/results/local/postgres.
 
 `SIZES` is `small` (100 B) and `medium` (1 KiB). The script prints a table at the
 end. All settings: [bench/server/README.md](../bench/server/README.md).
+
+The commands behind the headline figures are in
+[headline-results.md](headline-results.md).
 
 ## Comparing your results
 

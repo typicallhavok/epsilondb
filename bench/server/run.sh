@@ -47,7 +47,7 @@ MYSQL_BINLOG=${MYSQL_BINLOG:-off}
 OUT=${OUT:-bench/results/server.json}
 RAW=${OUT%.json}.raw.jsonl
 
-POSTGRES_IMAGE=postgres:17
+POSTGRES_IMAGE=postgres:19
 MYSQL_IMAGE=mysql:8.4
 MONGO_IMAGE=mongo:8
 EPSILON_IMAGE=epsbench-server-epsilondb
@@ -102,7 +102,7 @@ describe() { # db
             ENVS=(EPSILONDB_DIR=/data EPSILONDB_HOST=0.0.0.0 EPSILONDB_CACHE_MB="$CACHE_MB"
                   EPSILONDB_SYNC=yes) ;; # the default tree shape takes both value sizes
         postgres)
-            IMAGE=$POSTGRES_IMAGE PORT=5432 DATADIR=/var/lib/postgresql/data DATAFILE=
+            IMAGE=$POSTGRES_IMAGE PORT=5432 DATADIR=/var/lib/postgresql DATAFILE=
             ENVS=(POSTGRES_PASSWORD=epsbench)
             ARGS=(-c shared_buffers="${CACHE_MB}MB" -c fsync=on -c synchronous_commit=on
                   -c full_page_writes=on -c max_connections=200) ;;

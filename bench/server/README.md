@@ -1,9 +1,9 @@
 # Server benchmark
 
-EpsilonDB against PostgreSQL 17, MySQL 8.4 and MongoDB 8, measured over the
+EpsilonDB against PostgreSQL 19, MySQL 8.4 and MongoDB 8, measured over the
 network the way an application would use them.
 
-The images are `postgres:17`, `mysql:8.4` and `mongo:8`. Those tags move (`mongo:8`
+The images are `postgres:19`, `mysql:8.4` and `mongo:8`. Those tags move (`mongo:8`
 was 8.3.18 when this was written), so the report records each image's digest and
 server version.
 

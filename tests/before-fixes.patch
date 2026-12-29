@@ -1,0 +1,54 @@
+diff --git a/db/db.hpp b/db/db.hpp
+index 361b3a3..9316a50 100644
+--- a/db/db.hpp
++++ b/db/db.hpp
+@@ -147,7 +147,7 @@ class DB {
+         }
+ 
+         std::optional<Bytes> get(const Bytes& key) {
+-            std::shared_lock<RwLock> lock(mutex_);
++            std::lock_guard<RwLock> lock(mutex_);
+             check_healthy();
+             return tree_.get(key);
+         }
+@@ -159,7 +159,7 @@ class DB {
+         // The first `limit` pairs with begin_key <= key < end_key, in key order.
+         std::map<Bytes, Bytes> range_scan(const Bytes& begin_key, const Bytes& end_key,
+                                           std::size_t limit = std::numeric_limits<std::size_t>::max()) {
+-            std::shared_lock<RwLock> lock(mutex_);
++            std::lock_guard<RwLock> lock(mutex_);
+             check_healthy();
+             return tree_.range_scan(begin_key, end_key, limit);
+         }
+@@ -172,7 +172,7 @@ class DB {
+         }
+ 
+         NodeStore::Stats stats() {
+-            std::shared_lock<RwLock> lock(mutex_);
++            std::lock_guard<RwLock> lock(mutex_);
+             return tree_.stats();
+         }
+ 
+@@ -222,8 +222,8 @@ class DB {
+             // replaying part of it would bring old ones back.
+             wal_.sync();
+             tree_.save();
+-            if (keep_log_space) wal_.recycle();
+-            else wal_.clear();
++            (void)keep_log_space;
++            wal_.clear();
+         }
+ 
+         static void sync_directory(const std::filesystem::path& dir) {
+diff --git a/wal/wal_file.hpp b/wal/wal_file.hpp
+index 39321b3..b3fffb0 100644
+--- a/wal/wal_file.hpp
++++ b/wal/wal_file.hpp
+@@ -101,6 +101,7 @@ private:
+     // Zero-fills up to the next multiple of WAL_GROWTH. This only makes later syncs
+     // cheaper, so when it fails (a full disk, say) the log carries on without it.
+     void grow() {
++        return; // as before: the file grows with each write
+         static constexpr std::array<std::byte, 64 * 1024> zeros{};
+         const std::uint64_t target = (allocated_ / WAL_GROWTH + 1) * WAL_GROWTH;
+         while (allocated_ < target) {

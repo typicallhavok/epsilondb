@@ -117,8 +117,10 @@ The default page size was picked after reads started searching pages in place
 |---|---|
 | `embedded.csv` | Medians, minima, maxima, latencies and memory per engine and phase |
 | `embedded.raw.csv` | Every repeat of the embedded benchmark |
+| `batched-inserts.csv` | EpsilonDB and SQLite inserting 1,000 records per commit |
 | `server.json` | Server medians with settings, versions and image digests |
 | `server.raw.jsonl` | Every server measurement |
+| `postgres19-100b.json`, `.raw.jsonl` | A later run of EpsilonDB and PostgreSQL 19, 100 B values |
 | `server.raw.before-fixes.jsonl` | The server run before the two changes |
 | `shape*.csv`, `knobs-*.csv` | Earlier tuning sweeps |
 
