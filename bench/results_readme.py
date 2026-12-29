@@ -1,4 +1,4 @@
-"""Writes bench/results/README.md from the result files. Run it from the repository root."""
+"""Writes tests/benchmark-results.md from bench/results/. Run it from the repository root."""
 import csv
 import json
 
@@ -37,7 +37,7 @@ Higher is better except for the two "per byte" rows.
 ## Embedded: EpsilonDB, SQLite, RocksDB
 
 Each engine linked into the same C++ program, 4 CPUs. Operations per second.
-How it works and every setting: [../embedded/README.md](../embedded/README.md).
+How it works and every setting: [bench/embedded](../bench/embedded/README.md).
 """)
 
 NAMES = [("load", "Inserts, one per commit"), ("overwrite", "Overwrites"), ("durable_1t", "Durable writes, 1 thread"),
@@ -58,7 +58,7 @@ out.append("""## Server: EpsilonDB, PostgreSQL, MySQL 8.4, MongoDB 8
 
 One server at a time in a container (4 CPUs, 2 GB), a Go client on the same Docker
 network, every acknowledged write on disk. Operations per second. Method and settings:
-[../server/README.md](../server/README.md).
+[bench/server](../bench/server/README.md).
 
 EpsilonDB and PostgreSQL 19 with 100 B values come from a later run
 (`postgres19-100b.json`); the rest, including PostgreSQL 17 with 1 KiB values, from the
@@ -119,6 +119,8 @@ The default page size was picked after reads started searching pages in place
 
 ## Files
 
+The raw results are in [bench/results](../bench/results/).
+
 | File | What it holds |
 |---|---|
 | `embedded.csv` | Medians, minima, maxima, latencies and memory per engine and phase |
@@ -140,4 +142,4 @@ python bench/results_readme.py   # this file
 ```
 """)
 
-open("bench/results/README.md", "w", encoding="utf-8", newline="\n").write("\n".join(out))
+open("tests/benchmark-results.md", "w", encoding="utf-8", newline="\n").write("\n".join(out))

@@ -123,46 +123,24 @@ tree. More in [docs/architecture.md](docs/architecture.md).
 
 ## Benchmarks
 
-Medians of 3 runs on one machine (i5-11320H, NVMe SSD, Docker on WSL 2), 100 byte
-values, a 256 MB cache for every database. All results, including 1 KiB and 8 KiB
-values, are on the landing page (`site/`) and in `bench/results/`.
+Two highlights, with 100 byte values that fit in memory, a 256 MB cache for every
+database, medians of 3 runs on one laptop.
 
-### As an embedded library
+| Key lookups/s, 64 connections | |
+|---|---|
+| **EpsilonDB** | **176k** |
+| MySQL 8.4 | 78k |
+| PostgreSQL 19 | 73k |
+| MongoDB 8 | 48k |
 
-| | EpsilonDB | SQLite | RocksDB |
-|---|---|---|---|
-| Inserts/s, one per commit | 195k | 22k | 208k |
-| Overwrites/s | 183k | 64k | 203k |
-| Durable writes/s, 1 thread | 1.4k | 0.6k | 0.6k |
-| Durable writes/s, 16 threads | 8.7k | 3.8k | 4.4k |
-| Point reads/s | 441k | 450k | 342k |
-| Range scans of 100/s | 59k | 41k | 21k |
-| Reads of missing keys/s | 473k | 513k | 1,499k |
-| Bytes written per byte stored | 4.9 | 93 | 2.2 |
-| Bytes on disk per byte stored | 3.0 | 1.2 | 1.0 |
+| Single-record inserts/s, embedded | |
+|---|---|
+| **EpsilonDB** | **195k** |
+| SQLite | 22k |
 
-SQLite's 16 thread figure has the application combine writes into transactions. Log
-settings are each library's defaults. With 1 KiB values point reads are level with
-SQLite's and range scans are 20% slower.
-
-### As a server
-
-| | EpsilonDB | PostgreSQL 19 | MySQL 8.4 | MongoDB 8 |
-|---|---|---|---|---|
-| Reads/s, 1 connection | 13k | 9.4k | 11k | 7.4k |
-| Reads/s, 16 connections | 119k | 81k | 76k | 46k |
-| Reads/s, 64 connections | 176k | 73k | 78k | 48k |
-| Range scans/s | 31k | 15k | 25k | 3.0k |
-| Durable writes/s, 1 connection | 1.2k | 1.1k | 0.6k | 0.9k |
-| Durable writes/s, 16 connections | 8.0k | 8.7k | 8.4k | 4.8k |
-| Durable writes/s, 64 connections | 18k | 25k | 22k | 11k |
-| Bulk load, records/s | 122k | 369k | 207k | 246k |
-| Bytes written per byte stored | 5.5 | 8.4 | 14.8 | 2.4 |
-| Bytes on disk per byte stored, data files | 3.1 | 1.7 | 2.2 | 1.2 |
-
-The data fits in memory, and EpsilonDB answers a plain key lookup where the others
-also run a query layer and transactions. Durable writes trail PostgreSQL at high
-concurrency, bulk load is the slowest of the four, and the data takes the most space.
+These are its best cases. [All results](tests/benchmark-results.md), including 1 KiB and
+8 KiB values, RocksDB, and where EpsilonDB loses, are in the `tests` folder with the
+[commands to reproduce them](tests/README.md).
 
 ## Tests
 

@@ -86,7 +86,7 @@ The commands behind the headline figures are in
 ## Comparing your results
 
 The published numbers and the machine they came from are in
-[bench/results/README.md](../bench/results/README.md). Your absolute numbers will
+[benchmark-results.md](benchmark-results.md). Your absolute numbers will
 differ; the ratios between databases are what to compare. For a fair run, close
 other heavy programs, keep the laptop plugged in, and leave every database the same
 `CACHE_MB` (256 by default).
